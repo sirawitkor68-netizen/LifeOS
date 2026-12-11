@@ -1,0 +1,71 @@
+/* Quest rows */
+.quest-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+.quest-row:last-child { border-bottom: 0; }
+.quest-row .chev { color: var(--muted); }
+.quest-main { flex: 1; min-width: 0; }
+.quest-title { font-weight: 600; }
+.quest-next { font-size: 14px; margin: 2px 0 6px; }
+
+/* Badges */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+
+.back-link { display: inline-block; margin-bottom: 12px; text-decoration: none; }
+.next-text { font-size: 18px; font-weight: 600; }
+.warn-card { border-color: var(--warn); }
+
+/* Milestones */
+.milestone { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.ms-text { flex: 1; }
+.ms-done { text-decoration: line-through; color: var(--muted); }
+.check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: #06220f;
+  font-weight: 700;
+  cursor: pointer;
+}
+.check.on { background: var(--accent-2); border-color: var(--accent-2); }
+.x {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+
+/* Log and stats */
+.log-row { padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+.log-row:last-child { border-bottom: 0; }
+.stat-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat { flex: 1; min-width: 70px; text-align: center; }
+.stat-n { font-size: 24px; font-weight: 700; }
+.reflection { white-space: pre-wrap; margin-top: 6px; }

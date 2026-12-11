@@ -3,54 +3,6 @@
   'use strict';
   const { h } = UI;
 
-  /* ---------- screens ---------- */
-  function renderToday(root) {
-    const date = new Intl.DateTimeFormat('en-GB', {
-      timeZone: Store.TIMEZONE, weekday: 'long', day: 'numeric', month: 'long'
-    }).format(new Date());
-
-    root.append(UI.pageHeader('Today', date));
-
-    const out = h('p', { class: 'muted', text: '' });
-    const refreshCount = () => { out.textContent = 'Test records saved: ' + Store.list('selftest').length; };
-    refreshCount();
-
-    root.append(
-      UI.card({ title: 'Phase 0 check (temporary)' },
-        h('div', { class: 'stack' },
-          h('div', { class: 'row' },
-            UI.progressRing(0.65),
-            h('div', { style: 'flex:1' }, h('p', { class: 'muted', text: 'Bar demo: 40%' }), UI.progressBar(0.4))),
-          h('div', { class: 'btn-group' },
-            UI.button('Toast', { onClick: () => UI.toast('Hello from LifeOS', { tone: 'success' }) }),
-            UI.button('Celebrate', { onClick: () => UI.celebrate('Nice work') }),
-            UI.button('Confirm', {
-              onClick: async () => {
-                const ok = await UI.confirm({ title: 'Delete test?', message: 'This is only a demo.', confirmText: 'Delete', danger: true });
-                UI.toast(ok ? 'Confirmed' : 'Cancelled');
-              }
-            })),
-          h('div', { class: 'btn-group' },
-            UI.button('Save test record', {
-              onClick: () => {
-                const rec = Store.add('selftest', { note: 'hello', day: Store.todayKey() });
-                UI.toast(rec ? 'Saved' : 'Could not save', { tone: rec ? 'success' : 'danger' });
-                refreshCount();
-              }
-            }),
-            UI.button('Clear test records', {
-              onClick: () => { Store.clear('selftest'); refreshCount(); UI.toast('Cleared'); }
-            })),
-          out,
-          h('p', { class: 'muted', text: 'Bangkok date key: ' + Store.todayKey() + ' | Sample: ' + Store.money(1234.5) + ' | Schema v' + Store.SCHEMA_VERSION }))),
-      h('div', { style: 'height:12px' }),
-      UI.card({}, UI.emptyState({
-        title: 'Your One Thing will live here',
-        message: 'The daily check-in is built in a later phase.'
-      }))
-    );
-  }
-
   function placeholder(title, message) {
     return (root) => {
       root.append(UI.pageHeader(title), UI.card({}, UI.emptyState({ title: 'Coming in a later phase', message })));
@@ -80,51 +32,57 @@
       window.LifeOSSettings.render(root);
       return;
     }
-    root.append(
-      UI.pageHeader('Settings'),
-      UI.card({}, UI.emptyState({ title: 'Export and Import arrive in Part B', message: 'Nothing to do here yet.' })),
-      h('div', { style: 'height:12px' }),
-      UI.button('Back to More', { onClick: () => { location.hash = '#/more'; } }));
+    root.append(UI.pageHeader('Settings'), UI.card({}, UI.emptyState({ title: 'Settings not loaded' })));
   }
 
   /* ---------- router ---------- */
   const routes = {
-    today:    { tab: 'today',  render: renderToday },
-    quests:   { tab: 'quests', render: placeholder('Quests', 'Finish System, cooling periods and the Stuck workflow.') },
+    today:    { tab: 'today',  render: (root, p) => window.TodayUI.render(root, p) },
+    quests:   { tab: 'quests', render: (root, p) => window.QuestsUI.render(root, p) },
     money:    { tab: 'money',  render: placeholder('Money', 'Expenses, budgets and Safe to Spend.') },
     more:     { tab: 'more',   render: renderMore },
     settings: { tab: 'more',   render: renderSettings }
   };
 
-  function currentRoute() {
-    const name = location.hash.replace(/^#\/?/, '') || 'today';
-    return routes[name] ? name : 'today';
+  function parseHash() {
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (!routes[parts[0]]) return { name: 'today', params: [] };
+    return { name: parts[0], params: parts.slice(1) };
   }
 
-  function render() {
-    const name = currentRoute();
+  function render(keepScroll) {
+    const { name, params } = parseHash();
+    const y = window.scrollY;
     const view = document.getElementById('view');
     view.replaceChildren();
-    routes[name].render(view);
+    try {
+      routes[name].render(view, params);
+    } catch (e) {
+      console.error(e);
+      view.replaceChildren(UI.pageHeader('Something went wrong'),
+        UI.card({}, h('p', { class: 'muted', text: String((e && e.message) || e) })));
+    }
     document.querySelectorAll('#tabbar a').forEach((a) => {
       a.classList.toggle('active', a.dataset.tab === routes[name].tab);
     });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepScroll === true ? y : 0);
   }
+
+  window.LifeOSApp = { refresh: () => render(true) };
 
   /* ---------- boot ---------- */
   Store.init();
+  Quests.ensureSeed();
 
   Store.on('corrupt', (d) => UI.toast('Data "' + d.name + '" could not be read. Nothing was overwritten.', { tone: 'danger', ms: 6000 }));
   Store.on('error', (d) => UI.toast('Storage problem: ' + d.type, { tone: 'danger', ms: 6000 }));
 
-  window.addEventListener('hashchange', render);
-  render();
+  window.addEventListener('hashchange', () => render(false));
+  render(false);
 
-  // Registers once sw.js exists (Part B). Relative path so GitHub Pages sub-folders work.
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch((err) => console.info('Service worker not active yet:', err.message));
+      navigator.serviceWorker.register('sw.js').catch((err) => console.info('Service worker not active:', err.message));
     });
   }
 })();
