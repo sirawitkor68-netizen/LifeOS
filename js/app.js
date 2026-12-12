@@ -3,28 +3,30 @@
   'use strict';
   const { h } = UI;
 
-  function placeholder(title, message) {
+  function placeholder(title, mark, message) {
     return (root) => {
-      root.append(UI.pageHeader(title), UI.card({}, UI.emptyState({ title: 'Coming in a later phase', message })));
+      root.append(UI.pageHeader(title), UI.card({}, UI.emptyState({ mark, title: 'Coming in a later phase', message })));
     };
   }
 
   function renderMore(root) {
-    const row = (label, href, disabled) => h(disabled ? 'div' : 'a',
+    const row = (icon, label, href, disabled) => h(disabled ? 'div' : 'a',
       { class: 'list-row' + (disabled ? ' disabled' : ''), href: disabled ? null : href },
+      h('span', { class: 'ico', 'aria-hidden': 'true', text: icon }),
       h('span', { text: label }),
       h('span', { class: 'chev', text: disabled ? 'Later' : '›' }));
 
     root.append(
-      UI.pageHeader('More'),
+      UI.pageHeader('More', 'Everything else'),
       UI.card({},
         h('div', { class: 'list' },
-          row('Settings and backup', '#/settings', false),
-          row('Habits and health', '', true),
-          row('University', '', true),
-          row('Focus and time', '', true),
-          row('Reviews', '', true),
-          row('Life and career', '', true))));
+          row('🎨', 'Look and feel', '#/look', false),
+          row('⚙️', 'Settings and backup', '#/settings', false),
+          row('💪', 'Habits and health', '', true),
+          row('🎓', 'University', '', true),
+          row('⏱️', 'Focus and time', '', true),
+          row('📝', 'Reviews', '', true),
+          row('🚀', 'Life and career', '', true))));
   }
 
   function renderSettings(root) {
@@ -36,12 +38,14 @@
   }
 
   /* ---------- router ---------- */
+  // sec = section accent colour (see base.css)
   const routes = {
-    today:    { tab: 'today',  render: (root, p) => window.TodayUI.render(root, p) },
-    quests:   { tab: 'quests', render: (root, p) => window.QuestsUI.render(root, p) },
-    money:    { tab: 'money',  render: placeholder('Money', 'Expenses, budgets and Safe to Spend.') },
-    more:     { tab: 'more',   render: renderMore },
-    settings: { tab: 'more',   render: renderSettings }
+    today:    { tab: 'today',  sec: '',       render: (root, p) => window.TodayUI.render(root, p) },
+    quests:   { tab: 'quests', sec: 'quests', render: (root, p) => window.QuestsUI.render(root, p) },
+    money:    { tab: 'money',  sec: 'money',  render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },
+    more:     { tab: 'more',   sec: 'mind',   render: renderMore },
+    settings: { tab: 'more',   sec: 'mind',   render: renderSettings },
+    look:     { tab: 'more',   sec: 'mind',   render: (root) => window.LifeOSLook.render(root) }
   };
 
   function parseHash() {
@@ -55,11 +59,12 @@
     const y = window.scrollY;
     const view = document.getElementById('view');
     view.replaceChildren();
+    view.dataset.sec = routes[name].sec || '';
     try {
       routes[name].render(view, params);
     } catch (e) {
       console.error(e);
-      view.replaceChildren(UI.pageHeader('Something went wrong'),
+      view.replaceChildren(UI.pageHeader('Oops'),
         UI.card({}, h('p', { class: 'muted', text: String((e && e.message) || e) })));
     }
     document.querySelectorAll('#tabbar a').forEach((a) => {
@@ -72,6 +77,7 @@
 
   /* ---------- boot ---------- */
   Store.init();
+  LifeOSLook.apply();
   Quests.ensureSeed();
 
   Store.on('corrupt', (d) => UI.toast('Data "' + d.name + '" could not be read. Nothing was overwritten.', { tone: 'danger', ms: 6000 }));

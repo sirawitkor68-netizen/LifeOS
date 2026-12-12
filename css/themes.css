@@ -1,0 +1,83 @@
+/* LifeOS themes.css: every colour comes from these variables.
+   --shadow is also the outline colour of buttons.
+   --line is the thin divider colour. --sec is set per section in base.css. */
+
+/* 1. Sunset Pop (default) */
+:root, html[data-theme="sunset"] {
+  color-scheme: dark;
+  --bg: #1E1330; --surface: #2B1B45; --surface-2: #3A2560;
+  --border: #6A4A9E; --line: #4A3270; --shadow: #0D0719;
+  --text: #FFF4E6; --muted: #C9B5E6; --link: #FFB46E;
+  --accent: #FF8A3D; --on-accent: #2A1200;
+  --ok: #5CE08A; --on-ok: #062A14;
+  --warn: #FFD23F;
+  --danger: #FF5C7A; --on-danger: #2A0610;
+  --grad: linear-gradient(90deg, #FF8A3D, #FF4F8B); --on-grad: #1E1330;
+  --glow: 0 0 0 0 transparent;
+  --c-quests: #B28CFF; --c-money: #5CE08A; --c-health: #FF8A3D; --c-study: #5BB8FF;
+  --c-mind: #3FE0C5; --c-family: #FF4F8B; --c-future: #FFD23F;
+}
+
+/* 2. Neon Arcade */
+html[data-theme="neon"] {
+  color-scheme: dark;
+  --bg: #0B0720; --surface: #150F35; --surface-2: #221858;
+  --border: #7B4DFF; --line: #3A2A8A; --shadow: #040211;
+  --text: #F2EEFF; --muted: #B9ADEB; --link: #7FD8FF;
+  --accent: #FF3DCB; --on-accent: #12002B;
+  --ok: #29F2C8; --on-ok: #00261E;
+  --warn: #FFE45E;
+  --danger: #FF5C8A; --on-danger: #2B0010;
+  --grad: linear-gradient(90deg, #FF6AD5, #9D7BFF); --on-grad: #0B0720;
+  --glow: 0 0 14px rgba(255, 61, 203, 0.5);
+  --c-quests: #A98BFF; --c-money: #29F2C8; --c-health: #FF9A3D; --c-study: #4DB8FF;
+  --c-mind: #2EE6D0; --c-family: #FF5CC8; --c-future: #FFE45E;
+}
+
+/* 3. Ocean */
+html[data-theme="ocean"] {
+  color-scheme: dark;
+  --bg: #062B3A; --surface: #0B4152; --surface-2: #125670;
+  --border: #3FA9C9; --line: #1F7090; --shadow: #021822;
+  --text: #E8FBFF; --muted: #A9DCE9; --link: #7FE3F2;
+  --accent: #3DD6E8; --on-accent: #022630;
+  --ok: #6BF2A2; --on-ok: #052A16;
+  --warn: #FFD166;
+  --danger: #FF7A8A; --on-danger: #2B0610;
+  --grad: linear-gradient(90deg, #3DD6E8, #5B9BFF); --on-grad: #031C26;
+  --glow: 0 0 0 0 transparent;
+  --c-quests: #A58BFF; --c-money: #6BF2A2; --c-health: #FF9A5C; --c-study: #5BB8FF;
+  --c-mind: #3FE0C5; --c-family: #FF7AB0; --c-future: #FFD166;
+}
+
+/* 4. Candy Light */
+html[data-theme="candy"] {
+  color-scheme: light;
+  --bg: #FFF3FB; --surface: #FFFFFF; --surface-2: #FFE3F3;
+  --border: #2B1B45; --line: #E7C5DD; --shadow: #2B1B45;
+  --text: #2B1B45; --muted: #6B5A87; --link: #B0145A;
+  --accent: #FF7AB0; --on-accent: #2B1B45;
+  --ok: #0E8A52; --on-ok: #FFFFFF;
+  --warn: #A85F00;
+  --danger: #D6264F; --on-danger: #FFFFFF;
+  --grad: linear-gradient(90deg, #FFB3D9, #FFE27A); --on-grad: #2B1B45;
+  --glow: 0 0 0 0 transparent;
+  --c-quests: #7A4BD6; --c-money: #0E8A52; --c-health: #D9560B; --c-study: #1C78C9;
+  --c-mind: #0E8F80; --c-family: #D6307A; --c-future: #B07A00;
+}
+
+/* 5. Game Boy: four greens (the muted text is a slightly darker shade so it stays readable) */
+html[data-theme="gameboy"] {
+  color-scheme: light;
+  --bg: #8BAC0F; --surface: #9BBC0F; --surface-2: #8BAC0F;
+  --border: #0F380F; --line: #306230; --shadow: #0F380F;
+  --text: #0F380F; --muted: #153615; --link: #0F380F;
+  --accent: #0F380F; --on-accent: #9BBC0F;
+  --ok: #0F380F; --on-ok: #9BBC0F;
+  --warn: #0F380F;
+  --danger: #0F380F; --on-danger: #9BBC0F;
+  --grad: #0F380F; --on-grad: #9BBC0F;
+  --glow: 0 0 0 0 transparent;
+  --c-quests: #0F380F; --c-money: #306230; --c-health: #0F380F; --c-study: #306230;
+  --c-mind: #0F380F; --c-family: #306230; --c-future: #0F380F;
+}

@@ -1,21 +1,17 @@
 :root {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --surface: #181b21;
-  --surface-2: #20242c;
-  --border: #2a2f39;
-  --text: #eef0f4;
-  --muted: #9aa3b2;
-  --accent: #6ea8fe;
-  --accent-2: #4ade80;
-  --warn: #fbbf24;
-  --danger: #f87171;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --tabbar-h: 64px;
+  --font-title: "Press Start 2P", "Courier New", ui-monospace, monospace;
+  --font-ui: "Pixelify Sans", ui-monospace, "Courier New", monospace;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --bw: 3px;
+  --off: 4px;
+  --tabbar-h: 68px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* Setting "Pixel font everywhere" */
+html[data-pixel="on"] { --font-body: var(--font-ui); }
 
 * {
   box-sizing: border-box;
@@ -28,25 +24,38 @@ html, body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
-
+html[data-pixel="on"] body { font-size: 18px; }
 body { overscroll-behavior-y: none; }
 
-a { color: var(--accent); }
+a { color: var(--link); }
 button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
-h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-h2 { font-size: 20px; font-weight: 650; margin-bottom: 8px; }
-h3 { font-size: 17px; font-weight: 600; }
+h1 { font-family: var(--font-title); font-size: 16px; font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; }
+h2 { font-family: var(--font-ui); font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+h3 { font-family: var(--font-ui); font-size: 19px; font-weight: 600; }
 
 .muted { color: var(--muted); }
 .stack > * + * { margin-top: 12px; }
 .row { display: flex; align-items: center; gap: 12px; }
 .spacer { flex: 1; }
+.ico { font-size: 22px; line-height: 1; }
+canvas, .pixel { image-rendering: pixelated; }
+
+/* Section accent colour: cards get a coloured stripe */
+#view { --sec: var(--accent); }
+#view[data-sec="quests"] { --sec: var(--c-quests); }
+#view[data-sec="money"]  { --sec: var(--c-money); }
+#view[data-sec="health"] { --sec: var(--c-health); }
+#view[data-sec="study"]  { --sec: var(--c-study); }
+#view[data-sec="mind"]   { --sec: var(--c-mind); }
+#view[data-sec="family"] { --sec: var(--c-family); }
+#view[data-sec="future"] { --sec: var(--c-future); }
 
 #view {
   max-width: 640px;
@@ -58,7 +67,22 @@ h3 { font-size: 17px; font-weight: 600; }
     calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
 }
 
-.page-header { margin-bottom: 20px; }
+/* Gradient banner at the top of every screen */
+.page-header {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--grad);
+  color: var(--on-grad);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: var(--off) var(--off) 0 var(--shadow), var(--glow);
+}
+.page-header p, .page-header .muted {
+  margin-top: 6px;
+  color: var(--on-grad);
+  font-family: var(--font-ui);
+  font-size: 17px;
+}
 
 #tabbar {
   position: fixed;
@@ -68,10 +92,8 @@ h3 { font-size: 17px; font-weight: 600; }
   z-index: 50;
   display: flex;
   padding-bottom: var(--safe-bottom);
-  background: rgba(24, 27, 33, 0.92);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-top: 4px solid var(--border);
 }
 
 #tabbar a {
@@ -84,20 +106,15 @@ h3 { font-size: 17px; font-weight: 600; }
   gap: 2px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
 }
-
-#tabbar a.active { color: var(--accent); }
-
-#tabbar svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+#tabbar a .ico { font-size: 24px; }
+#tabbar a.active {
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 4px 0 var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,7 +12,8 @@ const UI = (() => {
       else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
       else node.setAttribute(k, v === true ? '' : v);
     }
-    for (const c of children.flat()) {
+    // flat(Infinity): arrays nested at any depth are expanded (this fixed the Today screen bug)
+    for (const c of children.flat(Infinity)) {
       if (c == null || c === false) continue;
       node.append(c.nodeType ? c : document.createTextNode(String(c)));
     }
@@ -28,10 +29,16 @@ const UI = (() => {
       subtitle ? h('p', { class: 'muted', text: subtitle }) : null);
   }
 
+  // opts: { title, icon (emoji), class }
   function card(opts, ...kids) {
     const o = opts || {};
     return h('section', { class: 'card' + (o.class ? ' ' + o.class : '') },
-      o.title ? h('div', { class: 'card-title', text: o.title }) : null, kids);
+      o.title
+        ? h('div', { class: 'card-title' },
+            o.icon ? h('span', { class: 'ico', 'aria-hidden': 'true', text: o.icon }) : null,
+            o.title)
+        : null,
+      kids);
   }
 
   function button(label, opts) {
@@ -117,7 +124,7 @@ const UI = (() => {
   function emptyState(opts) {
     const o = opts || {};
     return h('div', { class: 'empty' },
-      h('div', { class: 'empty-mark', 'aria-hidden': 'true', text: o.mark || '○' }),
+      h('div', { class: 'empty-mark', 'aria-hidden': 'true', text: o.mark || '🌱' }),
       h('h3', { text: o.title || 'Nothing here yet' }),
       o.message ? h('p', { text: o.message }) : null,
       o.actionLabel ? button(o.actionLabel, { variant: 'primary', onClick: o.onAction }) : null);
@@ -125,7 +132,7 @@ const UI = (() => {
 
   function celebrate(message) {
     const el = h('div', { class: 'celebrate', 'aria-hidden': 'true' },
-      h('div', { class: 'celebrate-badge', text: '✓' }),
+      h('div', { class: 'celebrate-badge', text: '⭐' }),
       h('div', { class: 'celebrate-text', text: message || 'Done' }));
     byId('overlay-root').append(el);
     setTimeout(() => el.remove(), 1500);

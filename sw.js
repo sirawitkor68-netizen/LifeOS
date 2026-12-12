@@ -1,12 +1,14 @@
 /* LifeOS sw.js: makes the app work offline.
-   RULE: after you change ANY app file, bump CACHE_VERSION (v2 -> v3 -> v4), then deploy. */
-const CACHE_VERSION = 'v2';
+   RULE: after you change ANY app file, bump CACHE_VERSION (v3 -> v4 -> v5), then deploy. */
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = 'lifeos-' + CACHE_VERSION;
 
-const ASSETS = [
+const CORE = [
   './',
   'index.html',
   'manifest.json',
+  'css/fonts.css',
+  'css/themes.css',
   'css/base.css',
   'css/components.css',
   'css/quests.css',
@@ -14,6 +16,7 @@ const ASSETS = [
   'js/ui.js',
   'js/quests.js',
   'js/settings.js',
+  'js/settings-look.js',
   'js/quests-ui.js',
   'js/today.js',
   'js/app.js',
@@ -22,12 +25,23 @@ const ASSETS = [
   'icons/icon-512.png'
 ];
 
-// Install: download every app file into a new cache.
+// Fonts are optional: if a file is missing, the app still installs.
+const OPTIONAL = [
+  'fonts/PressStart2P.ttf',
+  'fonts/PixelifySans.ttf'
+];
+
+// Install: download every app file into a new cache, then take over right away.
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))
-    )
+    caches.open(CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(CORE.map((url) => new Request(url, { cache: 'reload' })))
+          .then(() => Promise.all(
+            OPTIONAL.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
+          ))
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
