@@ -1,4 +1,4 @@
-/* LifeOS app.js: hash router, tab bar, placeholder screens. */
+/* LifeOS app.js: hash router, tab bar, + button, placeholder screens. */
 (() => {
   'use strict';
   const { h } = UI;
@@ -24,7 +24,6 @@
           row('⚙️', 'Settings and backup', '#/settings', false),
           row('💪', 'Habits and health', '', true),
           row('🎓', 'University', '', true),
-          row('⏱️', 'Focus and time', '', true),
           row('📝', 'Reviews', '', true),
           row('🚀', 'Life and career', '', true))));
   }
@@ -38,14 +37,15 @@
   }
 
   /* ---------- router ---------- */
-  // sec = section accent colour (see base.css)
+  // sec = section accent colour (see base.css), fab = show the + button
   const routes = {
-    today:    { tab: 'today',  sec: '',       render: (root, p) => window.TodayUI.render(root, p) },
-    quests:   { tab: 'quests', sec: 'quests', render: (root, p) => window.QuestsUI.render(root, p) },
-    money:    { tab: 'money',  sec: 'money',  render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },
-    more:     { tab: 'more',   sec: 'mind',   render: renderMore },
-    settings: { tab: 'more',   sec: 'mind',   render: renderSettings },
-    look:     { tab: 'more',   sec: 'mind',   render: (root) => window.LifeOSLook.render(root) }
+    today:    { tab: 'today',  sec: '',       fab: true,  render: (root, p) => window.TodayUI.render(root, p) },
+    tasks:    { tab: 'tasks',  sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
+    quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
+    money:    { tab: 'money',  sec: 'money',  fab: false, render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },
+    more:     { tab: 'more',   sec: 'mind',   fab: false, render: renderMore },
+    settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
+    look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) }
   };
 
   function parseHash() {
@@ -56,20 +56,24 @@
 
   function render(keepScroll) {
     const { name, params } = parseHash();
+    const route = routes[name];
     const y = window.scrollY;
     const view = document.getElementById('view');
     view.replaceChildren();
-    view.dataset.sec = routes[name].sec || '';
+    view.dataset.sec = route.sec || '';
     try {
-      routes[name].render(view, params);
+      route.render(view, params);
     } catch (e) {
       console.error(e);
       view.replaceChildren(UI.pageHeader('Oops'),
         UI.card({}, h('p', { class: 'muted', text: String((e && e.message) || e) })));
     }
     document.querySelectorAll('#tabbar a').forEach((a) => {
-      a.classList.toggle('active', a.dataset.tab === routes[name].tab);
+      a.classList.toggle('active', a.dataset.tab === route.tab);
     });
+    const fab = document.getElementById('fab');
+    fab.hidden = !route.fab;
+    document.body.classList.toggle('has-fab', !!route.fab);
     window.scrollTo(0, keepScroll === true ? y : 0);
   }
 
@@ -83,6 +87,7 @@
   Store.on('corrupt', (d) => UI.toast('Data "' + d.name + '" could not be read. Nothing was overwritten.', { tone: 'danger', ms: 6000 }));
   Store.on('error', (d) => UI.toast('Storage problem: ' + d.type, { tone: 'danger', ms: 6000 }));
 
+  document.getElementById('fab').addEventListener('click', () => TasksUI.openAdd());
   window.addEventListener('hashchange', () => render(false));
   render(false);
 

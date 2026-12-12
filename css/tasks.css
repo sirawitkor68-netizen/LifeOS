@@ -1,0 +1,77 @@
+/* LifeOS tasks.css: task rows, the + button, timer. */
+
+/* Five tabs now, so the labels are a little smaller */
+#tabbar a { font-size: 13px; }
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-bottom: 2px dashed var(--line);
+}
+.task-row:last-child { border-bottom: 0; }
+.task-row .check { width: 44px; height: 44px; font-size: 24px; }
+.task-main {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.task-title { font-family: var(--font-ui); font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.task-sub { font-size: 15px; }
+.task-row .chev { color: var(--muted); font-family: var(--font-ui); font-size: 26px; }
+
+.form-label {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+/* Floating + button */
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+  z-index: 60;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  -webkit-appearance: none;
+  font-size: 28px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: var(--off) var(--off) 0 var(--shadow), var(--glow);
+  cursor: pointer;
+}
+.fab:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+.fab[hidden] { display: none; }
+body.has-fab #view { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 100px); }
+
+/* Big countdown */
+.big-time {
+  font-family: var(--font-title);
+  font-size: 40px;
+  text-align: center;
+  padding: 24px 0;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+}
