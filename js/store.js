@@ -6,10 +6,10 @@ const Store = (() => {
 
   const PREFIX = 'lifeos:';
   const META = 'meta';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
   const TIMEZONE = 'Asia/Bangkok';
   const CURRENCY = 'THB';
-  const DEFAULT_SETTINGS = { theme: 'dark', timezone: TIMEZONE, currency: CURRENCY };
+  const DEFAULT_SETTINGS = { theme: 'sunset', pixelFont: false, timezone: TIMEZONE, currency: CURRENCY };
 
   const bus = new EventTarget();
   const corrupt = new Set();   // collections that failed to parse: never overwritten
@@ -125,8 +125,27 @@ const Store = (() => {
   /* ---------- schema versioning + migrations ---------- */
   // When a later phase changes the data shape:
   //   1. bump SCHEMA_VERSION
-  //   2. add a step below, e.g. 2: () => { ...reshape old data... }
-  const MIGRATIONS = {};
+  //   2. add a step below. Each step must THROW if it cannot finish.
+  const MIGRATIONS = {
+    // v1 -> v2: parked -> paused, dropped -> ended (also the first word of old log lines)
+    2: () => {
+      const items = read('quests', []);
+      if (corrupt.has('quests')) throw new Error('quests could not be read');
+      if (!Array.isArray(items) || !items.length) return;
+      const names = { parked: 'paused', dropped: 'ended' };
+      const next = items.map((q) => {
+        const out = { ...q, status: names[q.status] || q.status };
+        if (Array.isArray(q.log)) {
+          out.log = q.log.map((l) => ({
+            ...l,
+            text: String(l.text || '').replace(/^Parked/, 'Paused').replace(/^Dropped/, 'Ended')
+          }));
+        }
+        return out;
+      });
+      if (!write('quests', next)) throw new Error('quests could not be saved');
+    }
+  };
 
   function migrate() {
     const meta = read(META, null);
@@ -148,8 +167,9 @@ const Store = (() => {
       try { step(); }
       catch (e) { readOnly = true; emit('error', { type: 'migration-failed', message: e.message }); return; }
       v += 1;
-      meta.schemaVersion = v;
-      write(META, meta);
+      const fresh = read(META, {}) || {};   // re-read: the step may have updated lastChangeAt
+      fresh.schemaVersion = v;
+      write(META, fresh);
     }
   }
 

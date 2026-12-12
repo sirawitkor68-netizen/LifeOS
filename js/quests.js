@@ -1,4 +1,5 @@
-/* LifeOS quests.js: Finish System rules and data. No screens here. */
+/* LifeOS quests.js: Finish System rules and data. No screens here.
+   Statuses: idea, active, finished, paused, ended. */
 const Quests = (() => {
   'use strict';
 
@@ -50,10 +51,10 @@ const Quests = (() => {
 
   function stats() {
     const finished = byStatus('finished').length;
-    const parked = byStatus('parked').length;
-    const dropped = byStatus('dropped').length;
-    const ended = finished + parked + dropped;
-    return { finished, parked, dropped, rate: ended ? finished / ended : null };
+    const paused = byStatus('paused').length;
+    const ended = byStatus('ended').length;
+    const total = finished + paused + ended;
+    return { finished, paused, ended, rate: total ? finished / total : null };
   }
 
   /* ---------- writing ---------- */
@@ -67,7 +68,7 @@ const Quests = (() => {
 
   function create(d) {
     const type = d.type === 'book' ? 'book' : 'project';
-    const rec = Store.add(COL, {
+    return Store.add(COL, {
       title: String(d.title || '').trim(),
       type,
       status: 'idea',
@@ -90,16 +91,15 @@ const Quests = (() => {
       reflection: '',
       revisitDate: ''
     });
-    return rec;
   }
 
   function canActivate(q) {
     if (!q.nextAction || !q.nextAction.trim()) return fail('Add exactly one next action first.');
     if (!q.definitionOfDone || !q.definitionOfDone.trim()) return fail('Write what "done" looks like first.');
     if (q.type === 'book') {
-      if (activeBooks().length >= MAX_BOOKS) return fail('You already have 1 active book. Finish or park it first.');
+      if (activeBooks().length >= MAX_BOOKS) return fail('You already have 1 active book. Finish or pause it first.');
     } else if (activeProjects().length >= MAX_ACTIVE) {
-      return fail('You already have ' + MAX_ACTIVE + ' active projects. Finish or park one first.');
+      return fail('You already have ' + MAX_ACTIVE + ' active projects. Finish or pause one first.');
     }
     return { ok: true };
   }
@@ -207,7 +207,7 @@ const Quests = (() => {
       return { ...m, done: !m.done };
     });
     const patch = { milestones };
-    if (turnedOn) { patch.lastProgressAt = Store.now(); }
+    if (turnedOn) patch.lastProgressAt = Store.now();
     return save(id, patch);
   }
   function removeMilestone(id, mid) {
@@ -227,30 +227,30 @@ const Quests = (() => {
       log: withLog(q, 'Finished')
     });
   }
-  function park(id, reason, revisitDate) {
+  function pause(id, reason, revisitDate) {
     const q = get(id);
     if (!q) return fail('Quest not found.');
     return save(id, {
-      status: 'parked',
+      status: 'paused',
       endReason: String(reason || '').trim(),
       revisitDate: revisitDate || '',
-      log: withLog(q, 'Parked: ' + (reason || ''))
+      log: withLog(q, 'Paused: ' + (reason || ''))
     });
   }
-  function drop(id, reason, noteText) {
+  function end(id, reason, noteText) {
     const q = get(id);
     if (!q) return fail('Quest not found.');
     return save(id, {
-      status: 'dropped',
+      status: 'ended',
       endReason: String(reason || '').trim(),
       endNote: String(noteText || '').trim(),
-      log: withLog(q, 'Dropped: ' + (reason || ''))
+      log: withLog(q, 'Ended: ' + (reason || ''))
     });
   }
   function revive(id) {
     const q = get(id);
-    if (!q || (q.status !== 'parked' && q.status !== 'dropped')) return fail('Nothing to move back.');
-    const cool = q.status === 'dropped' ? addDays(today(), COOLING_DAYS) : today();
+    if (!q || (q.status !== 'paused' && q.status !== 'ended')) return fail('Nothing to move back.');
+    const cool = q.status === 'ended' ? addDays(today(), COOLING_DAYS) : today();
     return save(id, { status: 'idea', coolingUntil: cool, log: withLog(q, 'Moved back to ideas') });
   }
   function remove(id) { return Store.remove(COL, id); }
@@ -298,6 +298,6 @@ const Quests = (() => {
     coolingLeft, daysSinceProgress, isStale, progress, stats,
     create, canActivate, activate, edit, completeNextAction, shrink, continueQuest, note,
     setPage, addMilestone, toggleMilestone, removeMilestone,
-    finish, park, drop, revive, remove, ensureSeed
+    finish, pause, end, revive, remove, ensureSeed
   };
 })();
