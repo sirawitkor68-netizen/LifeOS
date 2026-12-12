@@ -41,6 +41,7 @@
   const routes = {
     today:    { tab: 'today',  sec: '',       fab: true,  render: (root, p) => window.TodayUI.render(root, p) },
     plan:     { tab: 'today',  sec: '',       fab: false, render: (root, p) => window.PlanUI.render(root, p) },
+    checkin:  { tab: 'today',  sec: 'mind',   fab: false, render: (root, p) => window.CheckinUI.render(root, p) },
     tasks:    { tab: 'tasks',  sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
     quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
     money:    { tab: 'money',  sec: 'money',  fab: false, render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },

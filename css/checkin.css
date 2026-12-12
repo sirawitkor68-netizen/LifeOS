@@ -1,0 +1,23 @@
+/* LifeOS checkin.css: mood and energy faces. */
+.faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.face {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  padding: 6px 2px;
+  font-family: var(--font-ui);
+  background: var(--surface-2);
+  color: var(--text);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--shadow);
+  cursor: pointer;
+}
+.face:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.face.on { background: var(--accent); color: var(--on-accent); }
+.face-e { font-size: 34px; line-height: 1; }
+.face-t { margin-top: 6px; font-size: 14px; font-weight: 700; }

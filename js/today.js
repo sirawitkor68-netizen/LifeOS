@@ -144,10 +144,15 @@ window.TodayUI = (() => {
     root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
     if (Days.shouldOfferPlan()) root.append(planCard(), gap());
 
+    // After check-in time the evening card goes to the top, until it is done.
+    const eveningFirst = Days.checkinDue() && !Days.checkin();
+    if (eveningFirst) root.append(CheckinUI.card(), gap());
+
     const nowBtn = UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow });
     nowBtn.classList.add('now-btn');
 
     root.append(mainCard(), gap(), sideCard(), gap(), nowBtn, gap(), activeCard());
+    if (!eveningFirst) root.append(gap(), CheckinUI.card());
   }
 
   return { render };

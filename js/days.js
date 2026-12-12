@@ -1,5 +1,4 @@
-/* LifeOS days.js: one record per day (Main Quest, Side Quests).
-   The Evening check-in joins this record in the next step. */
+/* LifeOS days.js: one record per day (Main Quest, Side Quests, Evening check-in). */
 window.Days = (() => {
   'use strict';
 
@@ -13,15 +12,16 @@ window.Days = (() => {
     return Number(hr) % 24;
   }
 
-  // Creates today's record the first time, then updates it.
-  function save(patch) {
-    const cur = current();
+  // Creates the day's record the first time, then updates it.
+  function saveFor(date, patch) {
+    const cur = forDate(date);
     if (cur) return Store.update(COL, cur.id, patch);
     return Store.add(COL, {
-      date: todayKey(), mainKind: '', mainId: '', mainText: '', mainDone: false,
+      date, mainKind: '', mainId: '', mainText: '', mainDone: false,
       sideIds: [], planned: false, skipped: false, plannedAt: null, checkin: null, ...patch
     });
   }
+  const save = (patch) => saveFor(todayKey(), patch);
 
   /* ---------- Plan my day ---------- */
   function shouldOfferPlan() {
@@ -120,8 +120,30 @@ window.Days = (() => {
     return out;
   }
 
+  /* ---------- Evening check-in ---------- */
+  function checkinHour() {
+    const n = Store.settings().checkinHour;
+    return Number.isInteger(n) && n >= 0 && n <= 23 ? n : 20;
+  }
+  const checkinDue = () => hour() >= checkinHour();
+  const checkin = () => { const d = current(); return d && d.checkin ? d.checkin : null; };
+
+  // c: the answers. tomorrow: { kind, id, text } or null.
+  function saveCheckin(c, tomorrow) {
+    const rec = save({ checkin: { ...c, at: Store.now() } });
+    if (!rec) return { saved: false, tomorrowOk: false };
+    if (!tomorrow) return { saved: true, tomorrowOk: true };
+    const next = Quests.addDays(todayKey(), 1);
+    const ok = saveFor(next, {
+      mainKind: tomorrow.kind, mainId: tomorrow.id || '', mainText: tomorrow.text || '', mainDone: false,
+      plannedAt: new Date(next + 'T00:00:00+07:00').toISOString()
+    });
+    return { saved: true, tomorrowOk: !!ok };
+  }
+
   return {
-    hour, current, forDate, save, shouldOfferPlan, skipPlan, setPlan,
-    mainItem, completeMain, sideTasks, mainSuggestions, sideCandidates, whatNowList
+    hour, current, forDate, save, saveFor, shouldOfferPlan, skipPlan, setPlan,
+    mainItem, completeMain, sideTasks, mainSuggestions, sideCandidates, whatNowList,
+    checkinHour, checkinDue, checkin, saveCheckin
   };
 })();
