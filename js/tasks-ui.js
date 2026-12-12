@@ -150,5 +150,5 @@ window.TasksUI = (() => {
     });
   }
 
-  return { render, openAdd };
+  return { render, openAdd, openDetail };
 })();

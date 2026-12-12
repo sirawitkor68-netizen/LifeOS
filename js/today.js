@@ -1,50 +1,153 @@
-/* LifeOS today.js: Today screen (the full version arrives in U2). */
+/* LifeOS today.js: Today screen. */
 window.TodayUI = (() => {
   'use strict';
   const { h } = UI;
 
-  function bangkokHour() {
-    const hr = new Intl.DateTimeFormat('en-GB', { timeZone: Store.TIMEZONE, hour: '2-digit', hour12: false }).format(new Date());
-    return Number(hr) % 24;
-  }
+  const refresh = () => LifeOSApp.refresh();
+  const go = (hash) => { location.hash = hash; };
+  const gap = (px) => h('div', { style: 'height:' + (px || 12) + 'px' });
 
   function greeting() {
-    const hr = bangkokHour();
+    const hr = Days.hour();
     if (hr >= 5 && hr < 12) return '🌅 Good morning';
     if (hr >= 12 && hr < 17) return '☀️ Good afternoon';
     if (hr >= 17 && hr < 21) return '🌇 Good evening';
     return '🌙 Good night';
   }
 
+  const startTimer = (title, onDone) => QuickTimer.start({ title, minutes: 10, onDone });
+
+  /* ---------- Plan my day offer ---------- */
+  function planCard() {
+    return UI.card({ title: 'Plan my day', icon: '🗓️' },
+      h('p', { text: 'Pick today\'s Main Quest in under a minute. Just taps.' }),
+      gap(10),
+      h('div', { class: 'btn-group' },
+        UI.button('🌅 Plan my day', { variant: 'primary', onClick: PlanUI.open }),
+        UI.button('Skip today', { onClick: () => { Days.skipPlan(); refresh(); } })));
+  }
+
+  /* ---------- Main Quest ---------- */
+  function doneMain() {
+    if (Days.completeMain()) { UI.celebrate('Main Quest done'); refresh(); }
+    else UI.toast('Could not save. Check Settings for storage problems.', { tone: 'danger' });
+  }
+
+  function mainCard() {
+    const m = Days.mainItem();
+    if (!m) {
+      return UI.card({ title: 'Main Quest', icon: '🎯', class: 'main-card' },
+        h('p', { class: 'muted', text: 'No Main Quest yet. Just one important thing is enough.' }),
+        gap(10),
+        UI.button('🎯 Choose my Main Quest', { variant: 'primary', onClick: PlanUI.open }));
+    }
+    const buttons = [];
+    if (!m.done) {
+      buttons.push(UI.button('▶️ Start', {
+        variant: 'primary', onClick: () => startTimer(m.title, m.kind === 'quest' ? null : doneMain)
+      }));
+      buttons.push(m.kind === 'quest'
+        ? UI.button('📖 Open quest', { onClick: () => go('#/quests/' + m.id) })
+        : UI.button('✅ Done', { onClick: doneMain }));
+    }
+    buttons.push(UI.button('🔄 Change', { onClick: PlanUI.open }));
+    return UI.card({ title: 'Main Quest', icon: '🎯', class: 'main-card' + (m.done ? ' main-done' : '') },
+      h('p', { class: 'main-title', text: m.title }),
+      h('p', { class: 'muted', text: m.sub }),
+      m.done ? h('p', { text: '🎉 Main Quest done. Great work!' }) : null,
+      gap(10),
+      h('div', { class: 'btn-group' }, buttons));
+  }
+
+  /* ---------- Side Quests ---------- */
+  function sideRow(t) {
+    const done = t.status === 'done';
+    return h('div', { class: 'task-row' },
+      h('button', {
+        type: 'button', class: 'check' + (done ? ' on' : ''),
+        'aria-label': (done ? 'Mark not done: ' : 'Mark done: ') + t.title,
+        onClick: () => {
+          if (done) Tasks.reopen(t.id); else { Tasks.complete(t.id); UI.toast('🌸 Task done', { tone: 'success' }); }
+          refresh();
+        }
+      }, done ? '✓' : ''),
+      h('button', { type: 'button', class: 'task-main', onClick: () => TasksUI.openDetail(t.id) },
+        h('span', { class: 'task-title' + (done ? ' ms-done' : ''), text: Tasks.typeOf(t).emoji + ' ' + t.title }),
+        h('span', { class: 'task-sub muted', text: Tasks.dueText(t) })),
+      done ? null : h('button', {
+        type: 'button', class: 'btn btn-sm', 'aria-label': 'Start ' + t.title,
+        onClick: () => startTimer(t.title, () => { Tasks.complete(t.id); refresh(); })
+      }, '▶️ Start'));
+  }
+
+  function sideCard() {
+    const tasks = Days.sideTasks();
+    return UI.card({ title: 'Side Quests', icon: '🗡️' },
+      tasks.length
+        ? h('div', {}, tasks.map(sideRow))
+        : h('p', { class: 'muted', text: 'No side quests for today. Add a task with the ➕ button.' }));
+  }
+
+  /* ---------- What now? ---------- */
+  function whatNow() {
+    const list = Days.whatNowList();
+    if (!list.length) { UI.toast('🌈 Nothing is waiting. Enjoy the space!'); return; }
+    let i = 0;
+    const body = h('div', { class: 'stack' });
+    const m = UI.modal({ title: 'Do this for 10 minutes?', content: body, actions: [] });
+
+    function draw() {
+      const it = list[i];
+      body.replaceChildren(
+        h('div', { class: 'badges' }, h('span', { class: 'badge', text: it.why })),
+        h('p', { class: 'next-text', text: it.emoji + ' ' + it.title }),
+        h('p', { class: 'muted', text: 'Just 10 minutes. You can stop after.' }),
+        h('div', { class: 'btn-group' },
+          UI.button('▶️ Start', {
+            variant: 'primary',
+            onClick: () => {
+              m.close();
+              startTimer(it.title, it.kind === 'task' ? () => { Tasks.complete(it.id); refresh(); } : null);
+            }
+          }),
+          list.length > 1 ? UI.button('🔀 Another', { onClick: () => { i = (i + 1) % list.length; draw(); } }) : null,
+          UI.button('Not now', { onClick: () => m.close() })));
+    }
+    draw();
+  }
+
+  /* ---------- Active quests ---------- */
   function questRow(q) {
     const prog = Quests.progress(q);
     return h('a', { class: 'quest-row', href: '#/quests/' + q.id },
       h('div', { class: 'quest-main' },
-        h('div', { class: 'quest-title', text: q.title }),
+        h('div', { class: 'quest-title', text: QX.typeIcon(q) + ' ' + q.title }),
         h('div', { class: 'muted quest-next', text: 'Next: ' + (q.nextAction || 'none set') }),
         prog !== null ? UI.progressBar(prog) : null),
       h('span', { class: 'chev', text: '›' }));
   }
 
+  function activeCard() {
+    const active = Quests.byStatus('active');
+    return UI.card({ title: 'Active quests', icon: '⚔️' },
+      active.length
+        ? h('div', {}, active.map(questRow))
+        : h('p', { class: 'muted', text: 'No active quests. Create one in the Quests tab.' }));
+  }
+
+  /* ---------- screen ---------- */
   function render(root) {
     const date = new Intl.DateTimeFormat('en-GB', {
       timeZone: Store.TIMEZONE, weekday: 'long', day: 'numeric', month: 'long'
     }).format(new Date());
 
     root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
+    if (Days.shouldOfferPlan()) root.append(planCard(), gap());
 
-    const active = Quests.byStatus('active');
-    root.append(
-      UI.card({ title: 'Active quests', icon: '⚔️' },
-        active.length
-          ? h('div', {}, active.map(questRow))
-          : h('p', { class: 'muted', text: 'No active quests. Create one in the Quests tab.' })),
-      h('div', { style: 'height:12px' }),
-      UI.card({}, UI.emptyState({
-        mark: '🎯',
-        title: 'Main Quest and Evening check-in',
-        message: 'These arrive in the next update.'
-      })));
+    const nowBtn = UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow });
+    nowBtn.classList.add('now-btn');
+
+    root.append(mainCard(), gap(), sideCard(), gap(), nowBtn, gap(), activeCard());
   }
 
   return { render };

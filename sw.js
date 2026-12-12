@@ -1,6 +1,6 @@
 /* LifeOS sw.js: makes the app work offline.
-   RULE: after you change ANY app file, bump CACHE_VERSION (v5 -> v6 -> v7), then deploy. */
-const CACHE_VERSION = 'v5';
+   RULE: after you change ANY app file, bump CACHE_VERSION (v6 -> v7 -> v8), then deploy. */
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = 'lifeos-' + CACHE_VERSION;
 
 const CORE = [
@@ -13,6 +13,7 @@ const CORE = [
   'css/components.css',
   'css/quests.css',
   'css/tasks.css',
+  'css/today.css',
   'js/store.js',
   'js/ui.js',
   'js/quests.js',
@@ -24,6 +25,9 @@ const CORE = [
   'js/tasks.js',
   'js/tasks-form.js',
   'js/tasks-ui.js',
+  'js/days.js',
+  'js/quick-timer.js',
+  'js/plan.js',
   'js/today.js',
   'js/app.js',
   'icons/icon-180.png',
