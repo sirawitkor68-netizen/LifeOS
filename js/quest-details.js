@@ -71,5 +71,11 @@ window.QDetails = (() => {
       }))));
   }
 
-  return { KINDS, missing, ask, card };
+  function apply(id, kind, v) {
+    const q = Quests.get(id);
+    if (!q || !KINDS[kind]) return false;
+    return !!Store.update('quests', id, patchFor(kind, q, v));
+  }
+
+  return { KINDS, missing, ask, card, apply };
 })();

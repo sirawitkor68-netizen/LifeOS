@@ -163,7 +163,7 @@ window.QuestsDetail = (() => {
     const r = await askFields({
       title: 'Nice. What is the next single step?',
       message: 'Done: ' + q.nextAction,
-      fields: [{ key: 'next', label: 'Next action', placeholder: 'One small, concrete step' }],
+      fields: [{ key: 'next', label: 'Next action', chips: QPrompts.nextSteps(q), placeholder: 'One small, concrete step' }],
       confirmText: 'Save',
       altLabel: 'That was the last step'
     });
@@ -185,7 +185,7 @@ window.QuestsDetail = (() => {
 
     if (STUCK[r.why]) {
       const s = STUCK[r.why];
-      const r2 = await askFields({ title: 'Make it smaller', message: s.tip, fields: [{ key: 'next', label: s.label }], confirmText: 'Use this step' });
+      const r2 = await askFields({ title: 'Make it smaller', message: s.tip, fields: [{ key: 'next', label: s.label, chips: QPrompts.smallSteps(), placeholder: 'One small step' }], confirmText: 'Use this step' });
       if (!r2) { refresh(); return; }
       if (report(Quests.shrink(id, r2.next), 'Smaller step saved')) refresh();
       return;
@@ -210,7 +210,7 @@ window.QuestsDetail = (() => {
     const r = await askFields({
       title: 'Shrink the next step',
       message: 'Make it small enough to start in 5 minutes.',
-      fields: [{ key: 'next', label: 'New, smaller next action' }],
+      fields: [{ key: 'next', label: 'New, smaller next action', chips: QPrompts.smallSteps(), placeholder: 'One small step' }],
       confirmText: 'Save'
     });
     if (!r) return;
@@ -223,7 +223,7 @@ window.QuestsDetail = (() => {
       message: 'Pausing frees a slot. It moves to the Archive, and you pick a date to look at it again.',
       fields: [
         { key: 'reason', label: 'Why pause it?', options: PAUSE_REASONS, value: preset || PAUSE_REASONS[0] },
-        { key: 'date', label: 'Look at it again on', type: 'date', value: Quests.addDays(Store.todayKey(), 30) }
+        { key: 'date', label: 'Look at it again in', dates: [14, 30, 60, 90], value: Quests.addDays(Store.todayKey(), 30) }
       ],
       confirmText: 'Pause'
     });
@@ -237,7 +237,7 @@ window.QuestsDetail = (() => {
       message: 'Letting go is a valid choice. It moves to the Archive, and you can bring it back later.',
       fields: [
         { key: 'reason', label: 'Why end it?', options: END_REASONS },
-        { key: 'note', label: 'Anything to remember? (optional)', multiline: true, optional: true }
+        { key: 'note', label: 'Anything to remember? (optional)', chips: ['Might try again later', 'It was not the right time', 'I learned what I do not like', 'Something else needs me more'], multiline: true, optional: true }
       ],
       confirmText: 'End it'
     });
@@ -251,7 +251,7 @@ window.QuestsDetail = (() => {
     const r = await askFields({
       title: 'Finish "' + q.title + '"?',
       message: 'Take 30 seconds to look back.',
-      fields: [{ key: 'reflection', label: 'What did you learn? What would you do differently?', multiline: true, optional: true }],
+      fields: [{ key: 'reflection', label: 'What did you learn? What would you do differently?', chips: ['I can do more than I thought', 'Small steps work', 'Starting was the hardest part', 'I should ask for help sooner', 'I would plan more next time'], multiline: true, optional: true }],
       confirmText: 'Finish'
     });
     if (!r) return;
@@ -266,7 +266,7 @@ window.QuestsDetail = (() => {
     if (!q || !q.book) return;
     const r = await askFields({
       title: 'Which page are you on?',
-      fields: [{ key: 'page', label: 'Current page', type: 'number', inputmode: 'numeric', value: q.book.currentPage }],
+      fields: [{ key: 'page', label: 'Current page', stepper: { min: 0, max: q.book.totalPages > 0 ? q.book.totalPages : 5000, step: 5 }, value: q.book.currentPage }],
       confirmText: 'Save'
     });
     if (!r) return;
@@ -280,7 +280,7 @@ window.QuestsDetail = (() => {
   }
 
   async function onAddMilestone(id) {
-    const r = await askFields({ title: 'New milestone', fields: [{ key: 'title', label: 'Milestone', placeholder: 'e.g. Chapter 1 drafted' }], confirmText: 'Add' });
+    const r = await askFields({ title: 'New milestone', fields: [{ key: 'title', label: 'Milestone', chips: ['Plan it', 'First draft', 'Halfway done', 'Final check', 'Hand it in'], placeholder: 'e.g. Chapter 1 drafted' }], confirmText: 'Add' });
     if (!r) return;
     if (report(Quests.addMilestone(id, r.title))) refresh();
   }
