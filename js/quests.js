@@ -67,7 +67,7 @@ const Quests = (() => {
   }
 
   function create(d) {
-    const type = d.type === 'book' ? 'book' : 'project';
+    const type = d.type === 'book' ? 'book' : d.type === 'fitness' ? 'fitness' : 'project';
     return Store.add(COL, {
       title: String(d.title || '').trim(),
       type,
@@ -95,7 +95,7 @@ const Quests = (() => {
 
   function canActivate(q) {
     if (!q.nextAction || !q.nextAction.trim()) return fail('Add exactly one next action first.');
-    if (!q.definitionOfDone || !q.definitionOfDone.trim()) return fail('Write what "done" looks like first.');
+    // The finish line is optional: it can be added later.
     if (q.type === 'book') {
       if (activeBooks().length >= MAX_BOOKS) return fail('You already have 1 active book. Finish or pause it first.');
     } else if (activeProjects().length >= MAX_ACTIVE) {

@@ -15,7 +15,15 @@ window.QX = (() => {
   }
   const fmtStamp = (iso) => fmtDay(Store.todayKey(new Date(iso)));
   const backLink = (href, label) => h('a', { class: 'back-link', href: href || '#/quests', text: label || '‹ Quests' });
-  const typeIcon = (q) => (q.type === 'book' ? '📚' : '🛠️');
+
+  const TYPES = {
+    project: { emoji: '🛠️', label: 'Project' },
+    book: { emoji: '📚', label: 'Book' },
+    fitness: { emoji: '💪', label: 'Fitness' }
+  };
+  const typeOf = (q) => TYPES[q.type] || TYPES.project;
+  const typeIcon = (q) => typeOf(q).emoji;
+  const typeLabel = (q) => typeOf(q).label;
 
   function statusBadge(q) {
     if (q.status === 'active') {
@@ -32,31 +40,48 @@ window.QX = (() => {
     return left > 0 ? '⏳ Cooling: ' + plural(left, 'day') + ' left' : '✅ Ready to start';
   }
 
-  /* ---------- generic pop-up form ---------- */
-  // fields: [{ key, label, type, multiline, options, value, placeholder, optional }]
+  /* ---------- pop-up form ---------- */
+  // Field types: options (tap one), chips (suggestions + write my own), dates (date chips),
+  // stepper, finishLine (templates), or a plain input / textarea.
   // Resolves to an object of values, { __alt: true }, or null if cancelled.
+  function control(f) {
+    if (f.finishLine) return Pick.finishLine({ type: f.finishLine, value: f.value });
+    if (f.stepper) return Pick.stepper({ ...f.stepper, value: f.value != null ? f.value : f.stepper.def, aria: f.label });
+    if (f.options) return Pick.chips({ items: f.options, value: f.value, own: false, first: true, aria: f.label });
+    if (f.chips) {
+      return Pick.chips({
+        items: f.chips, value: f.value, later: !!f.optional, aria: f.label,
+        own: { multiline: !!f.multiline, placeholder: f.placeholder || '' }
+      });
+    }
+    if (f.dates) {
+      return Pick.chips({
+        items: Pick.dateItems(f.dates, !!f.noDate), value: f.value, later: !!f.optional, aria: f.label,
+        own: { label: '🔎 Pick date', type: 'date' }
+      });
+    }
+    const el = f.multiline
+      ? h('textarea', { rows: 3, placeholder: f.placeholder || '' })
+      : h('input', { type: f.type || 'text', placeholder: f.placeholder || '', inputmode: f.inputmode || null });
+    el.setAttribute('aria-label', f.label);
+    if (f.value != null && f.value !== '') el.value = f.value;
+    return { el, get: () => el.value.trim(), focus: () => el.focus() };
+  }
+
   function askFields(o) {
     return new Promise((resolve) => {
       let done = false;
       const finish = (v) => { if (!done) { done = true; resolve(v); } };
-      const inputs = {};
-      const labels = o.fields.map((f) => {
-        let el;
-        if (f.options) {
-          el = h('select', {}, f.options.map((opt) => h('option', { value: opt, text: opt })));
-        } else if (f.multiline) {
-          el = h('textarea', { rows: 3, placeholder: f.placeholder || '' });
-        } else {
-          el = h('input', { type: f.type || 'text', placeholder: f.placeholder || '', inputmode: f.inputmode || null });
-        }
-        if (f.value != null && f.value !== '') el.value = f.value;
-        inputs[f.key] = el;
-        return h('label', { class: 'field' }, f.label, el);
+      const ctl = {};
+      const blocks = o.fields.map((f) => {
+        const c = control(f);
+        ctl[f.key] = c;
+        return h('div', {}, h('div', { class: 'form-label', text: f.label }), c.el);
       });
 
       const m = UI.modal({
         title: o.title,
-        content: h('div', { class: 'stack' }, o.message ? h('p', { class: 'muted', text: o.message }) : null, labels),
+        content: h('div', { class: 'stack' }, o.message ? h('p', { class: 'muted', text: o.message }) : null, blocks),
         onClose: () => finish(null),
         actions: [
           UI.button('Cancel', { onClick: () => m.close() }),
@@ -66,8 +91,8 @@ window.QX = (() => {
             onClick: () => {
               const values = {};
               for (const f of o.fields) {
-                const v = inputs[f.key].value.trim();
-                if (!v && !f.optional) { UI.toast('Please fill in: ' + f.label, { tone: 'danger' }); return; }
+                const v = ctl[f.key].get();
+                if ((v === '' || v == null) && !f.optional) { UI.toast('Please choose or fill in: ' + f.label, { tone: 'danger' }); return; }
                 values[f.key] = v;
               }
               finish(values);
@@ -76,8 +101,8 @@ window.QX = (() => {
           })
         ].filter(Boolean)
       });
-      const first = o.fields[0] && inputs[o.fields[0].key];
-      if (first) setTimeout(() => first.focus(), 60);
+      const first = ctl[o.fields[0].key];
+      if (first && first.focus) setTimeout(() => first.focus(), 60);
     });
   }
 
@@ -87,5 +112,5 @@ window.QX = (() => {
     return false;
   }
 
-  return { refresh, go, gap, plural, fmtDay, fmtStamp, backLink, typeIcon, statusBadge, coolingText, askFields, report };
+  return { refresh, go, gap, plural, fmtDay, fmtStamp, backLink, TYPES, typeIcon, typeLabel, statusBadge, coolingText, askFields, report };
 })();

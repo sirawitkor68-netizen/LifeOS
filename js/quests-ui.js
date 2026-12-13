@@ -30,7 +30,7 @@ window.QuestsUI = (() => {
   function render(root, params) {
     const sub = params[0];
     if (!sub) return renderList(root);
-    if (sub === 'new') return renderWizard(root);
+    if (sub === 'new') return QuestsNew.render(root);
     if (sub === 'trophies') return renderTrophies(root);
     if (sub === 'archive' || sub === 'graveyard') return renderArchive(root);
     return QuestsDetail.render(root, sub);
@@ -70,91 +70,6 @@ window.QuestsUI = (() => {
       UI.card({},
         linkRow('🏝️ My island', st.finished + ' finished', '#/quests/trophies'),
         linkRow('🗃️ Archive', (st.paused + st.ended) + ' paused or ended', '#/quests/archive')));
-  }
-
-  /* ---------- launch wizard ---------- */
-  let wiz = null;
-  const newWiz = () => ({ step: 1, type: 'project', title: '', totalPages: '', why: '', definitionOfDone: '', deadline: '', nextAction: '', whenWhere: '', premortem: '' });
-
-  function field(label, key, opts) {
-    const o = opts || {};
-    const el = o.multiline
-      ? h('textarea', { rows: 3, placeholder: o.placeholder || '', onInput: (e) => { wiz[key] = e.target.value; } })
-      : h('input', { type: o.type || 'text', inputmode: o.inputmode || null, placeholder: o.placeholder || '', onInput: (e) => { wiz[key] = e.target.value; } });
-    el.value = wiz[key];
-    return h('label', { class: 'field' }, label, el);
-  }
-
-  function validateStep(w, step) {
-    if (step === 1 && !w.title.trim()) return 'Give it a title.';
-    if (step === 2) {
-      if (!w.why.trim()) return 'Write why it matters to you.';
-      if (w.type !== 'book' && !w.definitionOfDone.trim()) return 'Write what "done" looks like.';
-    }
-    if (step === 3 && !w.nextAction.trim()) return 'Add the one next action.';
-    return '';
-  }
-
-  function renderWizard(root) {
-    if (!wiz) wiz = newWiz();
-    const w = wiz;
-
-    root.append(backLink(), UI.pageHeader('New quest', 'Step ' + w.step + ' of 3'), UI.progressBar(w.step / 3), gap(16));
-
-    if (w.step === 1) {
-      root.append(h('div', { class: 'stack' },
-        h('div', { class: 'btn-group' },
-          UI.chip('🛠️ Project', { active: w.type === 'project', onClick: () => { w.type = 'project'; refresh(); } }),
-          UI.chip('📚 Book', { active: w.type === 'book', onClick: () => { w.type = 'book'; refresh(); } })),
-        field('What is it called?', 'title', { placeholder: w.type === 'book' ? 'Book title' : 'e.g. Finish my study notes' }),
-        w.type === 'book' ? field('Total pages', 'totalPages', { type: 'number', inputmode: 'numeric', placeholder: 'e.g. 320' }) : null));
-    } else if (w.step === 2) {
-      root.append(h('div', { class: 'stack' },
-        field('Why does this matter to you?', 'why', { multiline: true, placeholder: 'The real reason, in a sentence or two' }),
-        field(w.type === 'book' ? 'What counts as done? (optional)' : 'What does "done" look like?', 'definitionOfDone', { multiline: true, placeholder: w.type === 'book' ? 'Default: read to the last page' : 'Something you can check yes or no' }),
-        field('Deadline (optional)', 'deadline', { type: 'date' })));
-    } else {
-      root.append(h('div', { class: 'stack' },
-        field('The ONE next action', 'nextAction', { multiline: true, placeholder: 'One small, concrete step. Under 25 minutes is ideal.' }),
-        field('When and where? (optional)', 'whenWhere', { placeholder: 'e.g. Tomorrow 9:00 at the library' }),
-        field('Pre-mortem (optional)', 'premortem', { multiline: true, placeholder: 'Imagine you quit in 2 weeks. What is the most likely reason?' }),
-        h('p', { class: 'muted', text: 'New quests rest as ideas for ' + Quests.COOLING_DAYS + ' days, so you only start what you still want. Starting early needs a reason.' })));
-    }
-
-    root.append(gap(16));
-    const bar = h('div', { class: 'btn-group' });
-    if (w.step > 1) bar.append(UI.button('Back', { onClick: () => { w.step -= 1; refresh(); } }));
-    if (w.step < 3) {
-      bar.append(UI.button('Next ➡️', {
-        variant: 'primary',
-        onClick: () => {
-          const err = validateStep(w, w.step);
-          if (err) { UI.toast(err, { tone: 'danger' }); return; }
-          w.step += 1;
-          refresh();
-        }
-      }));
-    } else {
-      bar.append(
-        UI.button('💡 Save as idea', { variant: 'primary', onClick: () => saveWizard(false) }),
-        UI.button('▶️ Start now', { onClick: () => saveWizard(true) }));
-    }
-    root.append(bar, gap(),
-      UI.button('Cancel', { variant: 'ghost', onClick: () => { wiz = null; go('#/quests'); } }));
-  }
-
-  function saveWizard(startNow) {
-    const err = validateStep(wiz, 3);
-    if (err) { UI.toast(err, { tone: 'danger' }); return; }
-    const rec = Quests.create(wiz);
-    if (!rec) { UI.toast('Could not save. Check Settings for storage problems.', { tone: 'danger', ms: 5000 }); return; }
-    wiz = null;
-    if (startNow) {
-      QuestsDetail.startFlow(rec.id, () => go('#/quests/' + rec.id));
-    } else {
-      UI.toast('Saved as an idea. It rests for ' + Quests.COOLING_DAYS + ' days.', { tone: 'success' });
-      go('#/quests');
-    }
   }
 
   /* ---------- Trophy Room and Archive ---------- */

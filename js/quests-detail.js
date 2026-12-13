@@ -19,7 +19,7 @@ window.QuestsDetail = (() => {
       const r = await askFields({
         title: 'Start before cooling ends?',
         message: 'Ideas rest for ' + Quests.COOLING_DAYS + ' days so you only start what you still want. Why start now?',
-        fields: [{ key: 'reason', label: 'My reason', multiline: true }],
+        fields: [{ key: 'reason', label: 'Why start now?', chips: ['I am excited and ready', 'It is urgent', 'It is already in progress'], multiline: true }],
         confirmText: 'Start now'
       });
       if (!r) { UI.toast('Kept as an idea'); after(); return; }
@@ -43,7 +43,7 @@ window.QuestsDetail = (() => {
       h('h1', { text: q.title }),
       h('div', { class: 'badges' },
         statusBadge(q),
-        h('span', { class: 'badge', text: typeIcon(q) + ' ' + (q.type === 'book' ? 'Book' : 'Project') }),
+        h('span', { class: 'badge', text: typeIcon(q) + ' ' + QX.typeLabel(q) }),
         q.deadline ? h('span', { class: 'badge', text: '📅 Due ' + fmtDay(q.deadline) }) : null)));
 
     if (q.status === 'active') {
@@ -58,6 +58,7 @@ window.QuestsDetail = (() => {
         q.nextAction ? h('p', { class: 'muted', text: 'First step: ' + q.nextAction }) : null), gap());
     }
 
+    if (q.status === 'active' || q.status === 'idea') { const more = QDetails.card(q); if (more) root.append(more, gap()); }
     root.append(whyCard(q), gap());
 
     if (q.status === 'finished') root.append(endCard('Finished ' + fmtStamp(q.finishedAt), q.reflection ? 'What I learned: ' + q.reflection : ''), gap());
