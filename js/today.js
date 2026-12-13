@@ -15,8 +15,6 @@ window.TodayUI = (() => {
     return '🌙 Good night';
   }
 
-  const startTimer = (title, onDone) => QuickTimer.start({ title, minutes: 10, onDone });
-
   /* ---------- Plan my day offer ---------- */
   function planCard() {
     return UI.card({ title: 'Plan my day', icon: '🗓️' },
@@ -25,6 +23,26 @@ window.TodayUI = (() => {
       h('div', { class: 'btn-group' },
         UI.button('🌅 Plan my day', { variant: 'primary', onClick: PlanUI.open }),
         UI.button('Skip today', { onClick: () => { Days.skipPlan(); refresh(); } })));
+  }
+
+  /* ---------- Focus ---------- */
+  function focusCard(run) {
+    if (run) {
+      const left = Focus.secondsLeft(run);
+      const brk = run.phase === 'break';
+      const text = left > 0
+        ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left'
+        : (brk ? 'Break is over.' : 'Finished! Log it?');
+      return UI.card({ title: brk ? 'Break' : 'Focus running', icon: brk ? '☕' : '⏱️', class: 'main-card' },
+        h('p', { class: 'next-text', text: run.title }),
+        h('p', { text }),
+        gap(8),
+        UI.button('⏱️ Open timer', { variant: 'primary', onClick: () => go('#/focus') }));
+    }
+    return UI.card({ title: 'Focus', icon: '⏱️' },
+      h('p', { class: 'next-text', text: 'Focused today: ' + Focus.todayMinutes() + ' min' }),
+      gap(8),
+      UI.button('▶️ Start focus', { onClick: () => FocusUI.open({}) }));
   }
 
   /* ---------- Main Quest ---------- */
@@ -44,7 +62,7 @@ window.TodayUI = (() => {
     const buttons = [];
     if (!m.done) {
       buttons.push(UI.button('▶️ Start', {
-        variant: 'primary', onClick: () => startTimer(m.title, m.kind === 'quest' ? null : doneMain)
+        variant: 'primary', onClick: () => FocusUI.open({ kind: m.kind, id: m.id, title: m.title })
       }));
       buttons.push(m.kind === 'quest'
         ? UI.button('📖 Open quest', { onClick: () => go('#/quests/' + m.id) })
@@ -76,7 +94,7 @@ window.TodayUI = (() => {
         h('span', { class: 'task-sub muted', text: Tasks.dueText(t) })),
       done ? null : h('button', {
         type: 'button', class: 'btn btn-sm', 'aria-label': 'Start ' + t.title,
-        onClick: () => startTimer(t.title, () => { Tasks.complete(t.id); refresh(); })
+        onClick: () => FocusUI.open({ kind: 'task', id: t.id, title: t.title })
       }, '▶️ Start'));
   }
 
@@ -105,10 +123,7 @@ window.TodayUI = (() => {
         h('div', { class: 'btn-group' },
           UI.button('▶️ Start', {
             variant: 'primary',
-            onClick: () => {
-              m.close();
-              startTimer(it.title, it.kind === 'task' ? () => { Tasks.complete(it.id); refresh(); } : null);
-            }
+            onClick: () => { m.close(); FocusUI.open({ kind: it.kind, id: it.id, title: it.title, minutes: 10 }); }
           }),
           list.length > 1 ? UI.button('🔀 Another', { onClick: () => { i = (i + 1) % list.length; draw(); } }) : null,
           UI.button('Not now', { onClick: () => m.close() })));
@@ -140,8 +155,10 @@ window.TodayUI = (() => {
     const date = new Intl.DateTimeFormat('en-GB', {
       timeZone: Store.TIMEZONE, weekday: 'long', day: 'numeric', month: 'long'
     }).format(new Date());
+    const run = Focus.run();
 
     root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
+    if (run) root.append(focusCard(run), gap());
     if (Days.shouldOfferPlan()) root.append(planCard(), gap());
 
     // After check-in time the evening card goes to the top, until it is done.
@@ -151,7 +168,9 @@ window.TodayUI = (() => {
     const nowBtn = UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow });
     nowBtn.classList.add('now-btn');
 
-    root.append(mainCard(), gap(), sideCard(), gap(), nowBtn, gap(), activeCard());
+    root.append(mainCard(), gap(), sideCard(), gap());
+    if (!run) root.append(focusCard(null), gap());
+    root.append(nowBtn, gap(), activeCard());
     if (!eveningFirst) root.append(gap(), CheckinUI.card());
   }
 

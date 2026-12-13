@@ -1,4 +1,4 @@
-/* LifeOS tasks-ui.js: Tasks screen, task pop-up, 2-minute start. */
+/* LifeOS tasks-ui.js: Tasks screen and task pop-up. */
 window.TasksUI = (() => {
   'use strict';
   const { h } = UI;
@@ -79,12 +79,15 @@ window.TasksUI = (() => {
     if (!t) return;
     const ty = Tasks.typeOf(t);
     const isOpen = t.status !== 'done';
+    const isAdmin = t.type === 'admin';
     const overdue = Tasks.isOverdue(t);
     const q = t.questId ? Quests.get(t.questId) : null;
+    const mins = Focus.minutesFor('task', t.id);
 
     const act = (label, variant, fn) => UI.button(label, {
       variant, block: true, onClick: () => { m.close(); fn(); }
     });
+    const focus = (minutes) => () => FocusUI.open({ kind: 'task', id: t.id, title: t.title, minutes });
 
     const m = UI.modal({
       title: ty.emoji + ' ' + t.title,
@@ -92,9 +95,11 @@ window.TasksUI = (() => {
         h('div', { class: 'badges' },
           h('span', { class: 'badge', text: ty.label }),
           h('span', { class: 'badge' + (overdue ? ' warn' : ''), text: '📅 ' + Tasks.dueText(t) }),
-          q ? h('span', { class: 'badge', text: '⚔️ ' + q.title }) : null),
-        isOpen && t.type === 'admin' ? act('⏱️ 2-minute start', 'primary', () => startTimer(t.id, 2)) : null,
-        isOpen ? act('✅ Mark done', isOpen && t.type === 'admin' ? '' : 'primary', () => toggle(t)) : act('↩️ Not done yet', '', () => toggle(t)),
+          q ? h('span', { class: 'badge', text: '⚔️ ' + q.title }) : null,
+          mins > 0 ? h('span', { class: 'badge', text: '⏱️ ' + mins + ' min focused' }) : null),
+        isOpen && isAdmin ? act('⏱️ 2-minute start', 'primary', focus(2)) : null,
+        isOpen ? act('▶️ Focus timer', '', focus(0)) : null,
+        isOpen ? act('✅ Mark done', isAdmin ? '' : 'primary', () => toggle(t)) : act('↩️ Not done yet', '', () => toggle(t)),
         overdue ? act('📅 Move to today', '', () => {
           if (Tasks.update(t.id, { dueDate: Tasks.dueFor('today') }).ok) { UI.toast('Moved to today', { tone: 'success' }); refresh(); }
         }) : null,
@@ -109,45 +114,6 @@ window.TasksUI = (() => {
     const ok = await UI.confirm({ title: 'Delete this task?', message: t.title, confirmText: 'Delete', danger: true });
     if (!ok) return;
     if (Tasks.remove(t.id)) { UI.toast('Deleted'); refresh(); }
-  }
-
-  /* ---------- timer (keeps correct time when the phone sleeps: it uses the end time) ---------- */
-  function startTimer(id, minutes) {
-    const t = Tasks.get(id);
-    if (!t) return;
-    const endAt = Date.now() + minutes * 60000;
-    const big = h('div', { class: 'big-time', role: 'timer', text: minutes + ':00' });
-    let timer = null;
-
-    const m = UI.modal({
-      title: minutes === 2 ? '⏱️ 2-minute start' : '⏱️ ' + minutes + ' more minutes',
-      content: h('div', { class: 'stack' },
-        h('p', { class: 'muted', text: 'Just begin: ' + t.title + '. You can stop when the time is up.' }),
-        big),
-      onClose: () => clearInterval(timer),
-      actions: [UI.button('Stop', { onClick: () => m.close() })]
-    });
-
-    function tick() {
-      const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-      big.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-      if (left <= 0) { m.close(); keepGoing(id); }
-    }
-    timer = setInterval(tick, 500);
-  }
-
-  function keepGoing(id) {
-    const t = Tasks.get(id);
-    if (!t) return;
-    const m = UI.modal({
-      title: '🎉 Time is up. Keep going?',
-      content: h('p', { class: 'muted', text: 'You already started, which is the hardest part.' }),
-      actions: [
-        UI.button('Stop for now', { onClick: () => m.close() }),
-        UI.button('✅ Done', { onClick: () => { m.close(); toggle(t); } }),
-        UI.button('⏱️ 5 more minutes', { variant: 'primary', onClick: () => { m.close(); startTimer(id, 5); } })
-      ]
-    });
   }
 
   return { render, openAdd, openDetail };
