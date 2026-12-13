@@ -68,7 +68,7 @@ window.QuestsUI = (() => {
           : h('p', { class: 'muted', text: 'No ideas waiting. New quests rest here for ' + Quests.COOLING_DAYS + ' days first.' })),
       gap(),
       UI.card({},
-        linkRow('🏆 Trophy Room', st.finished + ' finished', '#/quests/trophies'),
+        linkRow('🏝️ My island', st.finished + ' finished', '#/quests/trophies'),
         linkRow('🗃️ Archive', (st.paused + st.ended) + ' paused or ended', '#/quests/archive')));
   }
 

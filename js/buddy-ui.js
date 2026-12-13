@@ -99,7 +99,7 @@ window.BuddyUI = (() => {
       b ? UI.button('Cancel', { variant: 'ghost', onClick: () => { st = null; go('#/today'); } }) : null);
   }
 
-  /* ---------- the strip on Today ---------- */
+  /* ---------- the strip on Today: buddy, speech bubble, small island ---------- */
   function announceGrowth(b, stg) {
     const seen = Store.settings().buddyStage;
     if (seen === stg.id) return;
@@ -119,18 +119,23 @@ window.BuddyUI = (() => {
       return UI.card({ title: 'Your buddy', icon: '🐾' },
         h('p', { text: 'Pick a buddy to keep you company.' }),
         gap(10),
-        UI.button('🐾 Choose my buddy', { variant: 'primary', onClick: () => go('#/buddy') }));
+        UI.button('🐾 Choose my buddy', { variant: 'primary', onClick: () => go('#/buddy') }),
+        gap(14),
+        IslandUI.mini());
     }
     const stg = Buddy.stage();
     const m = Buddy.mood();
     announceGrowth(b, stg);
-    return UI.card({ class: 'strip' },
-      h('button', {
-        type: 'button', class: 'strip-buddy', 'aria-label': b.name + ', ' + m.label + '. Open my buddy.', onClick: () => go('#/buddy')
-      },
-        h('span', { class: 'ground' }, Sprites.make({ species: b.species, stage: stg.id, mood: m.id }, stg.size)),
-        h('span', { class: 'buddy-name', text: b.name + ' ' + m.emoji })),
-      h('div', { class: 'bubble', text: Buddy.line() }));
+    return UI.card({ class: 'strip-card' },
+      h('div', { class: 'strip' },
+        h('button', {
+          type: 'button', class: 'strip-buddy', 'aria-label': b.name + ', ' + m.label + '. Open my buddy.', onClick: () => go('#/buddy')
+        },
+          h('span', { class: 'ground' }, Sprites.make({ species: b.species, stage: stg.id, mood: m.id }, stg.size)),
+          h('span', { class: 'buddy-name', text: b.name + ' ' + m.emoji })),
+        h('div', { class: 'bubble', text: Buddy.line() })),
+      gap(14),
+      IslandUI.mini());
   }
 
   return { render, strip };

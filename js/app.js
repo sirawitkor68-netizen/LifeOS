@@ -20,6 +20,7 @@
       UI.pageHeader('More', 'Everything else'),
       UI.card({},
         h('div', { class: 'list' },
+          row('🏝️', 'My island', '#/island', false),
           row('🐾', 'My buddy', '#/buddy', false),
           row('🎨', 'Look and feel', '#/look', false),
           row('⚙️', 'Settings and backup', '#/settings', false),
@@ -45,6 +46,7 @@
     checkin:  { tab: 'today',  sec: 'mind',   fab: false, render: (root, p) => window.CheckinUI.render(root, p) },
     focus:    { tab: 'today',  sec: 'study',  fab: false, render: (root, p) => window.FocusUI.render(root, p) },
     buddy:    { tab: 'today',  sec: 'family', fab: false, render: (root, p) => window.BuddyUI.render(root, p) },
+    island:   { tab: 'today',  sec: 'future', fab: false, render: (root, p) => window.IslandUI.render(root, p) },
     tasks:    { tab: 'tasks',  sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
     quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
     money:    { tab: 'money',  sec: 'money',  fab: false, render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },
@@ -55,6 +57,8 @@
 
   function parseHash() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    // The Trophy Room became the island. Old links still work.
+    if (parts[0] === 'quests' && parts[1] === 'trophies') return { name: 'island', params: [] };
     if (!routes[parts[0]]) return { name: 'today', params: [] };
     return { name: parts[0], params: parts.slice(1) };
   }

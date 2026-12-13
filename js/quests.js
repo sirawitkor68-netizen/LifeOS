@@ -204,7 +204,7 @@ const Quests = (() => {
     const milestones = (q.milestones || []).map((m) => {
       if (m.id !== mid) return m;
       turnedOn = !m.done;
-      return { ...m, done: !m.done };
+      return { ...m, done: !m.done, doneAt: !m.done ? Store.now() : null };
     });
     const patch = { milestones };
     if (turnedOn) patch.lastProgressAt = Store.now();
