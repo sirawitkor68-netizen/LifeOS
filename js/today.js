@@ -158,7 +158,7 @@ window.TodayUI = (() => {
     const run = Focus.run();
 
     root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
-    if (run) root.append(focusCard(run), gap());
+    root.append(BuddyUI.strip(), gap()); if (run) root.append(focusCard(run), gap());
     if (Days.shouldOfferPlan()) root.append(planCard(), gap());
 
     // After check-in time the evening card goes to the top, until it is done.

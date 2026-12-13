@@ -1,0 +1,82 @@
+/* LifeOS buddy.css: buddy strip, speech bubble, choose-a-buddy screen. */
+.strip { display: flex; align-items: center; gap: 16px; }
+.strip-buddy {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.ground {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  padding-bottom: 2px;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+}
+.buddy-name { font-family: var(--font-ui); font-size: 17px; font-weight: 700; }
+
+.bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--shadow);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  margin-top: -9px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 11px solid var(--shadow);
+}
+
+/* Choose a buddy */
+.species-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.species-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 10px;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: var(--off) var(--off) 0 var(--shadow);
+  cursor: pointer;
+}
+.species-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+.species-btn.on { background: var(--accent); color: var(--on-accent); }
+
+.preview-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+.preview-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
