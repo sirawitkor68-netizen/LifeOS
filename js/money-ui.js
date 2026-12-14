@@ -18,7 +18,7 @@ window.MoneyUI = (() => {
   function monthNav() {
     const btn = (label, aria, delta) => h('button', {
       type: 'button', class: 'btn month-btn', 'aria-label': aria,
-      onClick: () => { ym = Money.addMonths(ym, delta); refresh(); }
+      onClick: () => { ym = MoneyPlan.setView(Money.addMonths(ym, delta)); refresh(); }
     }, label);
     return h('div', { class: 'month-nav' },
       btn('‹', 'Previous month', -1),
@@ -63,13 +63,13 @@ window.MoneyUI = (() => {
 
   /* ---------- Money screen ---------- */
   function renderMain(root) {
-    if (!ym) ym = Money.thisMonth();
+    ym = MoneyPlan.view();
     const list = Money.inMonth(ym);
 
     root.append(
       UI.pageHeader('Money', 'Small taps, clear picture'),
       UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
-      gap(), monthNav(), gap());
+      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyPlanUI.glanceParts(ym));
 
     if (!list.length) {
       root.append(UI.card({}, UI.emptyState({
@@ -83,7 +83,7 @@ window.MoneyUI = (() => {
 
     root.append(gap(),
       UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
-      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Coming next: income, budgets, Safe to Spend and charts.' }));
+      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Coming next: Safe to Spend and charts.' }));
   }
 
   /* ---------- categories screen ---------- */
@@ -139,7 +139,11 @@ window.MoneyUI = (() => {
   }
 
   function render(root, params) {
-    if (params && params[0] === 'categories') renderCats(root);
+    const sub = params && params[0];
+    if (sub === 'categories') renderCats(root);
+    else if (sub === 'income') MoneyPlanUI.renderIncome(root);
+    else if (sub === 'budgets') MoneyPlanUI.renderBudgets(root);
+    else if (sub === 'bills') MoneyBillsUI.render(root);
     else renderMain(root);
   }
 
