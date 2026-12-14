@@ -49,7 +49,7 @@
     island:   { tab: 'today',  sec: 'future', fab: false, render: (root, p) => window.IslandUI.render(root, p) },
     tasks:    { tab: 'tasks',  sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
     quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
-    money:    { tab: 'money',  sec: 'money',  fab: false, render: placeholder('Money', '💰', 'Expenses, budgets and Safe to Spend.') },
+    money:    { tab: 'money',  sec: 'money',  fab: false, render: (root, p) => window.MoneyUI.render(root, p) },
     more:     { tab: 'more',   sec: 'mind',   fab: false, render: renderMore },
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
     look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) }
