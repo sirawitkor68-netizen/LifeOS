@@ -83,3 +83,31 @@
 .legend-val { flex: none; text-align: right; }
 .key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 15px; }
 .key span { display: inline-flex; align-items: center; gap: 6px; }
+/* Pie / doughnut charts (conic-gradient) */
+.pie-wrap { display: flex; justify-content: center; margin: 4px 0 12px; }
+.pie {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: var(--bw) solid var(--shadow);
+  box-shadow: var(--off) var(--off) 0 var(--shadow);
+  cursor: pointer;
+}
+.pie-hole {
+  position: absolute;
+  top: 22%; right: 22%; bottom: 22%; left: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  text-align: center;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: 50%;
+}
+.pie-c1 { font-family: var(--font-ui); font-size: 16px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.pie-c2 { font-size: 13px; }

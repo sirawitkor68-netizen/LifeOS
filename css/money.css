@@ -39,3 +39,18 @@
   text-align: center;
 }
 .stat-n.sm { font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* Debts: person pop-up */
+.balance-box {
+  padding: 12px;
+  text-align: center;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+}
+.balance-big { font-family: var(--font-ui); font-size: 21px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 2px dashed var(--shadow); }
+.ledger-row:last-child { border-bottom: 0; }
+.ledger-main { flex: 1; min-width: 0; }
+.ledger-title { font-family: var(--font-ui); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.ledger-amt { flex: none; text-align: right; }

@@ -16,7 +16,10 @@ window.MoneyPick = (() => {
     const chips = h('div', { class: 'btn-group' },
       (o.chips || [10, 20, 50, 100, 500, 1000]).map((x) => UI.chip('+' + x, { onClick: () => add(x) })),
       UI.chip('↩️ Clear', { onClick: () => { n = 0; input.value = ''; } }));
-    return { el: h('div', { class: 'stack' }, input, chips), get: () => n, focus: () => input.focus() };
+    return {
+      el: h('div', { class: 'stack' }, input, chips), get: () => n, focus: () => input.focus(),
+      set: (x) => { n = Math.round((Number(x) || 0) * 100) / 100; input.value = n ? String(n) : ''; }
+    };
   }
 
   // o: { value }. get() returns "YYYY-MM-DD" (never in the future).

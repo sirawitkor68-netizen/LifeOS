@@ -72,5 +72,41 @@ window.MoneyStats = (() => {
     };
   }
 
-  return { daily, share, months, weekdays, summary };
+  // Income grouped by source, for a pie chart.
+  function incomeShare(ym) {
+    const list = MoneyPlan.incomeIn(ym);
+    const total = Money.sum(list);
+    const map = new Map();
+    list.forEach((r) => {
+      const s = MoneyPlan.sourceOf(r.source);
+      const e = map.get(s.id) || { emoji: s.emoji, name: s.name, total: 0 };
+      e.total += Number(r.amount) || 0;
+      map.set(s.id, e);
+    });
+    return [...map.values()].sort((a, b) => b.total - a.total).map((e, i) => ({
+      ...e, total: round2(e.total), color: PALETTE[i % PALETTE.length], pct: total ? (e.total / total) * 100 : 0
+    }));
+  }
+
+  // Where this month's income went: spent, bills still to pay, savings goal, left.
+  function allocation(ym) {
+    const income = Money.sum(MoneyPlan.incomeIn(ym));
+    if (!income) return null;
+    const spent = Money.sum(Money.inMonth(ym));
+    const c = ym === Money.thisMonth() ? MoneySafe.calc() : null;
+    const bills = c ? c.bills : 0;
+    const savings = c ? c.savings : 0;
+    const left = round2(income - spent - bills - savings);
+    const parts = [
+      { emoji: '💸', name: 'Spent', total: spent, color: PALETTE[0] },
+      { emoji: '🔁', name: 'Bills still to pay', total: bills, color: PALETTE[2] },
+      { emoji: '🏦', name: 'Savings goal', total: savings, color: PALETTE[1] },
+      { emoji: '🌿', name: 'Left', total: Math.max(0, left), color: PALETTE[3] }
+    ].filter((p) => p.total > 0);
+    const sum = parts.reduce((n, p) => n + p.total, 0);
+    parts.forEach((p) => { p.pct = sum ? (p.total / sum) * 100 : 0; });
+    return { income, parts, over: left < 0, left };
+  }
+
+  return { daily, share, months, weekdays, summary, incomeShare, allocation };
 })();

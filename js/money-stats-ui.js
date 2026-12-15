@@ -1,4 +1,4 @@
-/* LifeOS money-stats-ui.js: Money > Stats (tiles and block charts). */
+/* LifeOS money-stats-ui.js: Money > Stats (tiles, bar charts and pie charts). */
 window.MoneyStatsUI = (() => {
   'use strict';
   const { h } = UI;
@@ -53,12 +53,28 @@ window.MoneyStatsUI = (() => {
   function shareCard(list) {
     const parts = MoneyStats.share(list);
     return UI.card({ title: 'Where it went', icon: '🥧' },
-      h('div', { class: 'share-bar', role: 'img', 'aria-label': 'Share of spending by category' },
-        parts.map((p) => h('span', { class: 'share-seg', style: 'width:' + p.pct.toFixed(2) + '%;background:' + p.color }))),
-      h('div', { style: 'margin-top:8px' }, parts.map((p) => h('div', { class: 'legend-row' },
-        h('span', { class: 'swatch', style: 'background:' + p.color }),
-        h('span', { class: 'legend-name', text: p.emoji + ' ' + p.name }),
-        h('span', { class: 'legend-val', text: Money.fmt(p.total) + '  ' + Math.round(p.pct) + '%' })))));
+      Pie.make(parts, { center: Money.fmt(Money.sum(list)), sub: 'spent' }),
+      Pie.legend(parts),
+      h('p', { class: 'muted', style: 'margin-top:6px', text: 'Tap a slice to see it.' }));
+  }
+
+  function allocationCard(ym) {
+    const a = MoneyStats.allocation(ym);
+    if (!a) return null;
+    return UI.card({ title: 'Where your income went', icon: '🧮' },
+      Pie.make(a.parts, { center: Money.fmt(a.income), sub: 'income' }),
+      Pie.legend(a.parts),
+      h('p', { class: 'muted', style: 'margin-top:6px', text: a.over
+        ? '🌦️ You spent a little more than you received this month. That happens.'
+        : '🌿 "Left" is not spent and not planned yet.' }));
+  }
+
+  function incomeCard(ym) {
+    const parts = MoneyStats.incomeShare(ym);
+    if (!parts.length) return null;
+    return UI.card({ title: 'Where income came from', icon: '💵' },
+      Pie.make(parts, { center: Money.fmt(Money.sum(MoneyPlan.incomeIn(ym))), sub: 'received' }),
+      Pie.legend(parts));
   }
 
   function weekCard(list) {
@@ -109,12 +125,17 @@ window.MoneyStatsUI = (() => {
       return;
     }
 
+    const incomeCards = [allocationCard(ym), incomeCard(ym)].filter(Boolean);
+
     if (list.length) {
       const series = MoneyStats.daily(ym);
       root.append(summaryCard(ym, MoneyStats.summary(ym, list, series)), gap(),
-        dailyCard(ym, series), gap(), shareCard(list), gap(), weekCard(list), gap());
+        dailyCard(ym, series), gap(), shareCard(list), gap());
+      incomeCards.forEach((c) => root.append(c, gap()));
+      root.append(weekCard(list), gap());
     } else {
       root.append(UI.card({}, h('p', { class: 'muted', text: 'Nothing spent in ' + Money.monthLabel(ym) + '. Use ‹ to look at another month.' })), gap());
+      incomeCards.forEach((c) => root.append(c, gap()));
     }
     root.append(monthsCard(ms));
   }
