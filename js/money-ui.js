@@ -145,6 +145,7 @@ window.MoneyUI = (() => {
     else if (sub === 'budgets') MoneyPlanUI.renderBudgets(root);
     else if (sub === 'bills') MoneyBillsUI.render(root);
     else if (sub === 'stats') MoneyStatsUI.render(root);
+    else if (sub === 'debts') MoneyDebtsUI.render(root);
     else renderMain(root);
   }
 

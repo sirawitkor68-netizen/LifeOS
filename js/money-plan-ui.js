@@ -8,7 +8,7 @@ window.MoneyPlanUI = (() => {
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const block = (text, ...kids) => h('div', {}, h('div', { class: 'form-label', text }), kids);
   const TABS = [['spending', '💸 Spending', '#/money'], ['income', '💵 Income', '#/money/income'],
-    ['budgets', '🎯 Budgets', '#/money/budgets'], ['bills', '🔁 Bills', '#/money/bills'], ['stats', '📊 Stats', '#/money/stats']];
+    ['budgets', '🎯 Budgets', '#/money/budgets'], ['bills', '🔁 Bills', '#/money/bills'], ['stats', '📊 Stats', '#/money/stats'], ['debts', '🤝 Debts', '#/money/debts']];
 
   function nav(active) {
     return h('div', { class: 'btn-group' }, TABS.map(([id, label, href]) => UI.chip(label, {

@@ -1,6 +1,6 @@
 /* LifeOS sw.js: makes the app work offline.
    RULE: after you change ANY app file, bump CACHE_VERSION (v10 -> v11 -> v12), then deploy. */
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = 'lifeos-' + CACHE_VERSION;
 
 const CORE = [
@@ -59,6 +59,8 @@ const CORE = [
   'js/money-safe-ui.js',
   'js/money-stats.js',
   'js/money-stats-ui.js',
+  'js/money-debts.js',
+  'js/money-debts-ui.js',
   'js/today.js',
   'js/app.js',
   'icons/icon-180.png',
