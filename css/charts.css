@@ -1,0 +1,85 @@
+/* LifeOS charts.css: block charts for Money > Stats. Built from plain blocks, so every theme works. */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tile {
+  min-width: 0;
+  padding: 10px;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+}
+.tile-v { font-family: var(--font-ui); font-size: 20px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.tile-l { margin-top: 2px; font-size: 15px; overflow-wrap: anywhere; }
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 150px;
+  padding: 0 2px;
+  border-bottom: var(--bw) solid var(--shadow);
+}
+.bars.wide { gap: 8px; }
+.bar-col {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.bar-fill {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--accent);
+  border: 1px solid var(--shadow);
+  border-bottom: 0;
+}
+.bars.wide .bar-fill { border-width: 2px; }
+.bar-fill.hi { background: var(--ok); }
+.bar-fill.inc { background: var(--ok); }
+.bar-col.grp .bar-fill, .bar-col.grp .bar-gap { flex: 1; width: auto; }
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--muted);
+}
+.axis.all { gap: 8px; padding: 0 2px; }
+.axis.all span { flex: 1; min-width: 0; text-align: center; }
+.axis span.cur { color: var(--text); font-weight: 700; }
+
+.share-bar {
+  display: flex;
+  height: 28px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+}
+.share-seg { display: block; height: 100%; box-sizing: border-box; border-right: 2px solid var(--shadow); }
+.share-seg:last-child { border-right: 0; }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+}
+.swatch { flex: none; width: 16px; height: 16px; border: 2px solid var(--shadow); }
+.legend-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.legend-val { flex: none; text-align: right; }
+.key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 15px; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
