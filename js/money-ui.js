@@ -69,7 +69,7 @@ window.MoneyUI = (() => {
     root.append(
       UI.pageHeader('Money', 'Small taps, clear picture'),
       UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
-      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyPlanUI.glanceParts(ym));
+      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
 
     if (!list.length) {
       root.append(UI.card({}, UI.emptyState({
@@ -83,7 +83,7 @@ window.MoneyUI = (() => {
 
     root.append(gap(),
       UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
-      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Coming next: Safe to Spend and charts.' }));
+      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Coming next: charts and stats.' }));
   }
 
   /* ---------- categories screen ---------- */

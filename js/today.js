@@ -171,6 +171,8 @@ window.TodayUI = (() => {
     nowBtn.classList.add('now-btn');
 
     root.append(mainCard(), gap(), sideCard(), gap());
+    const safe = MoneySafeUI.todayCard();
+    if (safe) root.append(safe, gap());
     if (!run) root.append(focusCard(null), gap());
     root.append(nowBtn, gap(), activeCard());
     if (!eveningFirst) root.append(gap(), CheckinUI.card());
