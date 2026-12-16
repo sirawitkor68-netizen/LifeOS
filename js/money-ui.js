@@ -83,7 +83,9 @@ window.MoneyUI = (() => {
 
     root.append(gap(),
       UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
-      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for charts.' }));
+      gap(8),
+      UI.button('📈 Stats for the whole app', { block: true, onClick: () => { location.hash = '#/money/life'; } }),
+      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for money charts.' }));
   }
 
   /* ---------- categories screen ---------- */
@@ -146,6 +148,7 @@ window.MoneyUI = (() => {
     else if (sub === 'bills') MoneyBillsUI.render(root);
     else if (sub === 'stats') MoneyStatsUI.render(root);
     else if (sub === 'debts') MoneyDebtsUI.render(root);
+    else if (sub === 'life') LifeStatsUI.render(root);
     else renderMain(root);
   }
 

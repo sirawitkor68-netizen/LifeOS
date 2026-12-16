@@ -45,17 +45,18 @@ window.Pie = (() => {
       let deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
       if (deg < 0) deg += 360;
       const i = edges.findIndex((e) => deg >= e[0] && deg < e[1]);
-      if (i >= 0) UI.toast(parts[i].emoji + ' ' + parts[i].name + ': ' + Money.fmt(parts[i].total) + ' (' + pctText(parts[i]) + ')', { ms: 3500 });
+      if (i >= 0) UI.toast(parts[i].emoji + ' ' + parts[i].name + ': ' + (opts.fmt || Money.fmt)(parts[i].total) + ' (' + pctText(parts[i]) + ')', { ms: 3500 });
     });
 
     return h('div', { class: 'pie-wrap' }, el);
   }
 
-  function legend(parts) {
+  function legend(parts, fmt) {
+    const f = fmt || Money.fmt;
     return h('div', { style: 'margin-top:8px' }, parts.map((p) => h('div', { class: 'legend-row' },
       h('span', { class: 'swatch', style: 'background:' + p.color }),
       h('span', { class: 'legend-name', text: p.emoji + ' ' + p.name }),
-      h('span', { class: 'legend-val', text: Money.fmt(p.total) + '  ' + pctText(p) }))));
+      h('span', { class: 'legend-val', text: f(p.total) + '  ' + pctText(p) }))));
   }
 
   return { make, legend };
