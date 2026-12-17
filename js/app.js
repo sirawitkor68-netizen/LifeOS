@@ -18,6 +18,7 @@
 
     root.append(
       UI.pageHeader('More', 'Everything else'),
+      UI.button('📈 My stats', { block: true, onClick: () => { location.hash = '#/stats'; } }),
       UI.card({},
         h('div', { class: 'list' },
           row('🏝️', 'My island', '#/island', false),
@@ -52,7 +53,8 @@
     money:    { tab: 'money',  sec: 'money',  fab: false, render: (root, p) => window.MoneyUI.render(root, p) },
     more:     { tab: 'more',   sec: 'mind',   fab: false, render: renderMore },
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
-    look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) }
+    look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) },
+    stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) }
   };
 
   function parseHash() {
