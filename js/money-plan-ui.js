@@ -7,7 +7,7 @@ window.MoneyPlanUI = (() => {
   const gap = (px) => h('div', { style: 'height:' + (px || 12) + 'px' });
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const block = (text, ...kids) => h('div', {}, h('div', { class: 'form-label', text }), kids);
-  const TABS = [['spending', '💸 Spending', '#/money'], ['income', '💵 Income', '#/money/income'],
+  const TABS = [['spending', '💸 Spending', '#/money'], ['wallet', '🏦 Wallet', '#/money/wallet'], ['income', '💵 Income', '#/money/income'],
     ['budgets', '🎯 Budgets', '#/money/budgets'], ['bills', '🔁 Bills', '#/money/bills'], ['stats', '📊 Stats', '#/money/stats'], ['debts', '🤝 Debts', '#/money/debts']];
 
   function nav(active) {
@@ -217,5 +217,5 @@ window.MoneyPlanUI = (() => {
       h('p', { class: 'muted', style: 'margin-top:8px', text: 'Suggestions only fill categories that have no budget yet, rounded up to the next 100.' }));
   }
 
-  return { nav, monthNav, glanceParts, renderIncome, renderBudgets };
+  return { nav, monthNav, glanceParts, renderIncome, renderBudgets, openIncome };
 })();

@@ -146,7 +146,7 @@ window.LifeStatsUI = (() => {
         tile('💸', Money.fmt(spent), 'spent'),
         tile('💵', Money.fmt(c.income), 'income'),
         tile('🛟', c.hasIncome ? (c.left > 0 ? Money.fmt(c.perDay) + ' a day' : '🌧️ none spare') : '–', 'safe to spend'),
-        tile('🔁', Money.fmt(c.bills), 'bills to pay'),
+        tile('🏦', Money.fmt(MoneyLedger.balance()), 'balance now'),
         tile('🤝', Money.fmt(t.owed), 'owed to me'),
         tile('🙇', Money.fmt(t.owe), 'I owe')),
       gap(10),
@@ -161,7 +161,7 @@ window.LifeStatsUI = (() => {
     const prev = S.summary(S.prevRange(pid));
 
     root.append(
-      QX.backLink('#/money', '‹ Money'),
+      UI.button('‹ Back', { onClick: () => { if (history.length > 1) history.back(); else location.hash = '#/money'; } }),
       UI.pageHeader('My stats', 'Your progress in pictures'),
       h('div', { class: 'btn-group' }, S.PERIODS.map((p) => UI.chip(p.label, {
         active: pid === p.id, onClick: () => { pid = p.id; refresh(); }

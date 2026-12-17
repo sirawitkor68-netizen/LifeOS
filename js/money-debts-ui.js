@@ -61,7 +61,7 @@ window.MoneyDebtsUI = (() => {
       if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
       Store.saveSettings({ lastDebtDir: st.dir });
       m.close();
-      UI.toast(r ? 'Saved' : '🤝 Saved', { tone: 'success' });
+      UI.toast(r ? 'Saved' : (st.dir === 'owe' ? '🙇 Saved. Your balance went up by ' : '🤝 Saved. Your balance went down by ') + fmt(data.amount), { tone: 'success', ms: 4000 });
       refresh();
       if (pre.after) pre.after();
     }
@@ -110,7 +110,7 @@ window.MoneyDebtsUI = (() => {
             if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
             m.close();
             const nd = MoneyDebts.get(d.id);
-            if (nd && MoneyDebts.isSettled(nd)) UI.celebrate('All settled'); else UI.toast('Saved', { tone: 'success' });
+            if (nd && MoneyDebts.isSettled(nd)) UI.celebrate('All settled'); else UI.toast((owe ? '💸 Balance went down by ' : '💸 Balance went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
             refresh();
           }
         })
@@ -203,7 +203,7 @@ window.MoneyDebtsUI = (() => {
             if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
             m.close();
             const p = MoneyDebts.person(key);
-            if (p && !p.open) UI.celebrate('All settled'); else UI.toast('Saved', { tone: 'success' });
+            if (p && !p.open) UI.celebrate('All settled'); else UI.toast((dir === 'owe' ? '💸 Balance went down by ' : '💸 Balance went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
             refresh();
             openPerson(key);
           }
@@ -296,7 +296,7 @@ window.MoneyDebtsUI = (() => {
         stat(fmt(t.owe), '🙇 I owe'),
         stat(fmt(t.owed), '🤝 owed to me'),
         stat(fmt(Math.abs(net)), net > 0 ? '🌿 net in my favour' : net < 0 ? '🌦️ net I owe' : '⚖️ all even')),
-      h('p', { class: 'muted', style: 'margin-top:8px', text: 'Debts are tracked here only. They do not change your spending or Safe to Spend.' }));
+      h('p', { class: 'muted', style: 'margin-top:8px', text: 'Debts change your balance and Safe to Spend, but never count as spending. See 🏦 Wallet.' }));
   }
 
   function personRow(p) {
@@ -344,5 +344,5 @@ window.MoneyDebtsUI = (() => {
     }
   }
 
-  return { render };
+  return { render, openPerson, openDebt };
 })();

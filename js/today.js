@@ -173,6 +173,7 @@ window.TodayUI = (() => {
     root.append(mainCard(), gap(), sideCard(), gap());
     const safe = MoneySafeUI.todayCard();
     if (safe) root.append(safe, gap());
+    root.append(UI.button('📈 My stats', { block: true, onClick: () => { location.hash = '#/money/life'; } }), gap());
     if (!run) root.append(focusCard(null), gap());
     root.append(nowBtn, gap(), activeCard());
     if (!eveningFirst) root.append(gap(), CheckinUI.card());

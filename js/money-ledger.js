@@ -1,0 +1,98 @@
+/* LifeOS money-ledger.js: one list of every money movement (spending, income, bills, debts) and the balance.
+   No screens here. Balance = starting balance + income + borrowed + paid back to me - spent - lent - paid back by me.
+   Everything is calculated from the other sections, so nothing is stored twice. */
+window.MoneyLedger = (() => {
+  'use strict';
+
+  const SAVE_ERROR = 'Could not save. Check Settings for storage problems.';
+  const round2 = (n) => Math.round(n * 100) / 100;
+
+  /* ---------- starting balance ---------- */
+  function hasOpening() {
+    const v = Store.settings().moneyOpening;
+    return v !== undefined && v !== null && Number.isFinite(Number(v));
+  }
+  const opening = () => (hasOpening() ? round2(Number(Store.settings().moneyOpening)) : 0);
+
+  function setOpening(amount) {
+    const n = round2(Number(amount));
+    if (!Number.isFinite(n) || n < 0 || n > 1000000000) return { ok: false, error: 'That amount is not valid.' };
+    return Store.saveSettings({ moneyOpening: n }) ? { ok: true } : { ok: false, error: SAVE_ERROR };
+  }
+
+  /* ---------- every movement, oldest first, each with the balance after it ---------- */
+  function entries() {
+    const out = [];
+    const push = (e) => out.push({ order: 0, ...e });
+
+    Money.all().forEach((r) => {
+      const c = Money.catOf(r.cat);
+      const bill = !!r.billId;
+      push({
+        kind: bill ? 'bill' : 'expense', ref: r.id, date: r.date, stamp: String(r.createdAt || ''),
+        delta: -(Number(r.amount) || 0), emoji: bill ? '🔁' : c.emoji, title: r.note || c.name,
+        sub: bill ? 'Bill paid  |  ' + c.name : c.name
+      });
+    });
+
+    MoneyPlan.incomes().forEach((r) => {
+      const s = MoneyPlan.sourceOf(r.source);
+      push({
+        kind: 'income', ref: r.id, date: r.date, stamp: String(r.createdAt || ''),
+        delta: Number(r.amount) || 0, emoji: s.emoji, title: r.note || s.name, sub: 'Income  |  ' + s.name
+      });
+    });
+
+    MoneyDebts.all().forEach((d) => {
+      const owe = d.dir === 'owe';
+      const key = MoneyDebts.keyOf(d.person);
+      const stamp = String(d.createdAt || d.date);
+      const amount = Number(d.amount) || 0;
+      push({
+        kind: owe ? 'borrow' : 'lend', ref: key, date: d.date, stamp, delta: owe ? amount : -amount,
+        emoji: owe ? '🙇' : '🤝', title: (owe ? 'Borrowed from ' : 'Lent to ') + d.person,
+        sub: d.note ? 'Debt  |  ' + d.note : 'Debt'
+      });
+      MoneyDebts.payments(d).forEach((p) => {
+        const x = Number(p.amount) || 0;
+        push({
+          order: 1, kind: owe ? 'repay' : 'received', ref: key, date: p.date, stamp, delta: owe ? -x : x,
+          emoji: '💸', title: owe ? 'Paid back ' + d.person : d.person + ' paid me back', sub: 'Debt payment'
+        });
+      });
+    });
+
+    out.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.order - b.order || a.stamp.localeCompare(b.stamp));
+    let bal = opening();
+    out.forEach((e) => { bal = round2(bal + e.delta); e.balance = bal; });
+    return out;
+  }
+
+  function balance() {
+    const e = entries();
+    return e.length ? e[e.length - 1].balance : opening();
+  }
+
+  /* ---------- one month ---------- */
+  function flows(ym) {
+    const es = entries().filter((e) => String(e.date).startsWith(ym));
+    const sum = (kinds) => round2(es.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + Math.abs(e.delta), 0));
+    const f = {
+      income: sum(['income']), borrowed: sum(['borrow']), received: sum(['received']),
+      spent: sum(['expense', 'bill']), bills: sum(['bill']), lent: sum(['lend']), repaid: sum(['repay'])
+    };
+    f.in = round2(f.income + f.borrowed + f.received);
+    f.out = round2(f.spent + f.lent + f.repaid);
+    f.net = round2(f.in - f.out);
+    return f;
+  }
+
+  // Money still open that has a pay-back date on or before the end of the month (late ones included).
+  // dir 'owe' = what I must pay, 'owed' = what is due back to me.
+  function dueByMonthEnd(ym, dir) {
+    const end = Money.addMonths(ym, 1) + '-01';
+    return round2(MoneyDebts.open(dir).filter((d) => d.due && d.due < end).reduce((n, d) => n + MoneyDebts.left(d), 0));
+  }
+
+  return { hasOpening, opening, setOpening, entries, balance, flows, dueByMonthEnd };
+})();

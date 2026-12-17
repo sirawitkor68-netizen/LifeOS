@@ -134,5 +134,5 @@ window.MoneyBillsUI = (() => {
       h('p', { class: 'muted', style: 'margin-top:8px', text: 'Tap a bill to mark it paid. That adds it to your spending automatically.' }));
   }
 
-  return { render };
+  return { render, openBill };
 })();

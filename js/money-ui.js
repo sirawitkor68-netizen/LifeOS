@@ -69,7 +69,7 @@ window.MoneyUI = (() => {
     root.append(
       UI.pageHeader('Money', 'Small taps, clear picture'),
       UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
-      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
+      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyWalletUI.balanceParts(ym), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
 
     if (!list.length) {
       root.append(UI.card({}, UI.emptyState({
@@ -149,6 +149,7 @@ window.MoneyUI = (() => {
     else if (sub === 'stats') MoneyStatsUI.render(root);
     else if (sub === 'debts') MoneyDebtsUI.render(root);
     else if (sub === 'life') LifeStatsUI.render(root);
+    else if (sub === 'wallet') MoneyWalletUI.render(root);
     else renderMain(root);
   }
 
