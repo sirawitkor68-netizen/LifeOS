@@ -1,0 +1,44 @@
+/* LifeOS today-cards.css: the Simple Mode cards on Today (Wake-up first). */
+.wake-big {
+  font-family: var(--font-ui);
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wake-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wake-actions .btn-block { align-self: stretch; }
+.wake-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: 16.5px;
+}
+.wake-dots { display: inline-flex; gap: 6px; }
+.wake-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--shadow);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+.wake-dot.on { background: var(--ok); }
+.wake-dot.old { opacity: 0.5; }
+.wake-dot.paused { background: transparent; border-style: dashed; }
+.wake-note { margin-top: 8px; font-size: 16.5px; }
+.wake-offer {
+  margin-top: 14px;
+  padding: 12px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.wake-offer p { margin-bottom: 10px; font-family: var(--font-ui); font-size: 16.5px; }

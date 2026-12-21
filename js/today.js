@@ -158,6 +158,7 @@ window.TodayUI = (() => {
     const run = Focus.run();
 
     root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
+    root.append(WakeUI.card(), gap());
     root.append(BuddyUI.strip(), gap());
     const ask = BuddyAsk.card();
     if (ask) root.append(ask, gap()); if (run) root.append(focusCard(run), gap());
