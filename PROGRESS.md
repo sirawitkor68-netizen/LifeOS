@@ -101,3 +101,4 @@ Goal: useful in 30 seconds a day. 1 to 2 taps, no required typing on Today. Keep
 
 ## 12. Change log
 - Step 0: PROGRESS.md created. No app files changed.
+- Step 1b: Habits card on Today (v25), under the Wake-up card. New files: js/habits.js (logic), js/habits-ui.js (card). Added habit styles at the end of css/today-cards.css and one line in today.js (HabitsUI.card()). Data: collection "habits", one record per date { date, done: [ids] }. Fixed habits: gym, read, healthy, main. Main Quest is a plain tick, not linked to the real Main Quest card (owner chose option A). Renaming or adding habits is skipped for now. Tapping any past square toggles that day. Future days cannot be toggled. Tag before-1b marks the state before this step. Step 1a (v24) was confirmed deployed by the owner.
