@@ -101,3 +101,4 @@ Goal: useful in 30 seconds a day. 1 to 2 taps, no required typing on Today. Keep
 
 ## 12. Change log
 - Step 0: PROGRESS.md created. No app files changed.
+- Step 1a: Wake-up card on Today (v24). New files: js/wake.js (logic), js/wake-ui.js (card), css/today-cards.css. One line added in today.js (WakeUI.card() under the page header). Data: collection "wake" ({date, time, target}) and nested setting "wake" ({target, goal, step, since, pausedFrom, pausedUntil}). Target moves only after the owner taps Yes; Yes and Not yet both restart the count from tomorrow. Pause = 7 days, Resume sets pausedUntil to yesterday. A tap between 00:00 and 03:59 asks first. No store.js edit, no schema bump.
