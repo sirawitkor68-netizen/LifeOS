@@ -12,6 +12,7 @@ window.MoneyDebtsUI = (() => {
   const DIRS = MoneyDebts.DIRS;
   const EV = { 'new:owed': '🤝 I lent', 'new:owe': '🙇 I borrowed', 'pay:owed': '💸 They paid me', 'pay:owe': '💸 I paid back' };
   const balText = (b) => (b > 0 ? 'they owe ' + fmt(b) : b < 0 ? 'I owe ' + fmt(-b) : 'even');
+  const offCash = (id) => { const d = MoneyDebts.get(id); return !!d && d.cash === false; };
   const stat = (text, label) => h('div', { class: 'stat' }, h('div', { class: 'stat-n sm', text }), h('div', { class: 'muted', text: label }));
 
   function dueBadge(d) {
@@ -28,7 +29,18 @@ window.MoneyDebtsUI = (() => {
     const r = record || null;
     const pre = preset || {};
     const last = Store.settings().lastDebtDir;
-    const st = { dir: r ? r.dir : (pre.dir || (last === 'owe' ? 'owe' : 'owed')), note: r && r.note ? r.note : '', noteOpen: !!(r && r.note) };
+    const st = { dir: r ? r.dir : (pre.dir || (last === 'owe' ? 'owe' : 'owed')), note: r && r.note ? r.note : '', noteOpen: !!(r && r.note), cash: r ? r.cash !== false : true };
+    const cashBox = h('div', { class: 'stack' });
+    function drawCash() {
+      cashBox.replaceChildren(
+        h('div', { class: 'btn-group' },
+          UI.chip('💵 Cash moved', { active: st.cash, onClick: () => { st.cash = true; drawCash(); } }),
+          UI.chip('🧾 On account', { active: !st.cash, onClick: () => { st.cash = false; drawCash(); } })),
+        h('p', { class: 'muted', text: st.cash
+          ? 'Real money changed hands, so your cash balance changes now: up if you borrowed, down if you lent.'
+          : 'No cash moved yet. Your cash balance changes only when a payment is made.' }));
+    }
+    drawCash();
 
     const who = Pick.chips({
       items: MoneyDebts.people(), value: r ? r.person : (pre.person || ''), ownOpen: true, aria: 'Person',
@@ -56,12 +68,12 @@ window.MoneyDebtsUI = (() => {
     }
 
     function save() {
-      const data = { dir: st.dir, person: who.get(), amount: amt.get(), date: date.get(), due: due.get(), note: st.note };
+      const data = { dir: st.dir, person: who.get(), amount: amt.get(), date: date.get(), due: due.get(), note: st.note, cash: st.cash };
       const res = r ? MoneyDebts.update(r.id, data) : MoneyDebts.add(data);
       if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
       Store.saveSettings({ lastDebtDir: st.dir });
       m.close();
-      UI.toast(r ? 'Saved' : (st.dir === 'owe' ? '🙇 Saved. Your balance went up by ' : '🤝 Saved. Your balance went down by ') + fmt(data.amount), { tone: 'success', ms: 4000 });
+      UI.toast(r ? 'Saved' : !st.cash ? '🧾 Saved on account. Your cash did not change.' : (st.dir === 'owe' ? '🙇 Saved. Your cash went up by ' : '🤝 Saved. Your cash went down by ') + fmt(data.amount), { tone: 'success', ms: 4000 });
       refresh();
       if (pre.after) pre.after();
     }
@@ -72,6 +84,7 @@ window.MoneyDebtsUI = (() => {
       content: h('div', { class: 'stack' },
         dyn,
         block('With whom?', who.el),
+        block('How did it happen?', cashBox),
         block('How much? (baht)', amt.el),
         block('When did it happen?', date.el),
         block('Pay back by (optional)', due.el)),
@@ -110,7 +123,7 @@ window.MoneyDebtsUI = (() => {
             if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
             m.close();
             const nd = MoneyDebts.get(d.id);
-            if (nd && MoneyDebts.isSettled(nd)) UI.celebrate('All settled'); else UI.toast((owe ? '💸 Balance went down by ' : '💸 Balance went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
+            if (nd && MoneyDebts.isSettled(nd)) UI.celebrate('All settled'); else UI.toast((owe ? '💸 Cash went down by ' : '💸 Cash went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
             refresh();
           }
         })
@@ -203,7 +216,7 @@ window.MoneyDebtsUI = (() => {
             if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
             m.close();
             const p = MoneyDebts.person(key);
-            if (p && !p.open) UI.celebrate('All settled'); else UI.toast((dir === 'owe' ? '💸 Balance went down by ' : '💸 Balance went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
+            if (p && !p.open) UI.celebrate('All settled'); else UI.toast((dir === 'owe' ? '💸 Cash went down by ' : '💸 Cash went up by ') + fmt(amt.get()), { tone: 'success', ms: 4000 });
             refresh();
             openPerson(key);
           }
@@ -247,11 +260,11 @@ window.MoneyDebtsUI = (() => {
       const list = showAll ? L.events : L.events.slice(0, 8);
       const kids = list.map((e) => h('div', { class: 'ledger-row' },
         h('div', { class: 'ledger-main' },
-          h('div', { class: 'ledger-title', text: EV[e.type + ':' + e.dir] }),
+          h('div', { class: 'ledger-title', text: EV[e.type + ':' + e.dir] + (e.type === 'new' && offCash(e.debtId) ? '  🧾 on account' : '') }),
           h('div', { class: 'task-sub muted', text: QX.fmtDay(e.date) + (e.note ? '  |  ' + e.note : '') })),
         h('div', { class: 'ledger-amt' },
           h('div', { class: 'money-amt', text: fmt(e.amount) }),
-          h('div', { class: 'task-sub muted', text: 'Balance: ' + balText(e.balance) }))));
+          h('div', { class: 'task-sub muted', text: 'Account: ' + balText(e.balance) }))));
       if (L.events.length > 8) {
         kids.push(UI.chip(showAll ? '🔼 Show less' : '🔽 Show all (' + L.events.length + ')', { onClick: () => { showAll = !showAll; drawHist(); } }));
       }
@@ -296,7 +309,7 @@ window.MoneyDebtsUI = (() => {
         stat(fmt(t.owe), '🙇 I owe'),
         stat(fmt(t.owed), '🤝 owed to me'),
         stat(fmt(Math.abs(net)), net > 0 ? '🌿 net in my favour' : net < 0 ? '🌦️ net I owe' : '⚖️ all even')),
-      h('p', { class: 'muted', style: 'margin-top:8px', text: 'Debts change your balance and Safe to Spend, but never count as spending. See 🏦 Wallet.' }));
+      h('p', { class: 'muted', style: 'margin-top:8px', text: 'Debts that moved cash change your cash balance. Debts on account do not. They never count as spending. See 🏦 Wallet.' }));
   }
 
   function personRow(p) {

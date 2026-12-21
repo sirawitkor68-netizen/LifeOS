@@ -146,7 +146,7 @@ window.LifeStatsUI = (() => {
         tile('💸', Money.fmt(spent), 'spent'),
         tile('💵', Money.fmt(c.income), 'income'),
         tile('🛟', c.hasIncome ? (c.left > 0 ? Money.fmt(c.perDay) + ' a day' : '🌧️ none spare') : '–', 'safe to spend'),
-        tile('🏦', Money.fmt(MoneyLedger.balance()), 'balance now'),
+        tile('🏦', Money.fmt(MoneyLedger.balance()), 'cash balance'),
         tile('🤝', Money.fmt(t.owed), 'owed to me'),
         tile('🙇', Money.fmt(t.owe), 'I owe')),
       gap(10),

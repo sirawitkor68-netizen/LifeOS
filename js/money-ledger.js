@@ -1,6 +1,7 @@
-/* LifeOS money-ledger.js: one list of every money movement (spending, income, bills, debts) and the balance.
-   No screens here. Balance = starting balance + income + borrowed + paid back to me - spent - lent - paid back by me.
-   Everything is calculated from the other sections, so nothing is stored twice. */
+/* LifeOS money-ledger.js: one list of every money movement and the CASH balance. No screens here.
+   Cash = starting balance + income + cash borrowed + cash received back - spent - cash lent - cash paid back.
+   Debts "on account" (cash === false) move no cash until a payment is made. Payments always move cash.
+   Receivable = what people owe me, payable = what I owe. Both are read from the debts, never stored twice. */
 window.MoneyLedger = (() => {
   'use strict';
 
@@ -20,10 +21,10 @@ window.MoneyLedger = (() => {
     return Store.saveSettings({ moneyOpening: n }) ? { ok: true } : { ok: false, error: SAVE_ERROR };
   }
 
-  /* ---------- every movement, oldest first, each with the balance after it ---------- */
+  /* ---------- every movement, oldest first, each with the cash balance after it ---------- */
   function entries() {
     const out = [];
-    const push = (e) => out.push({ order: 0, ...e });
+    const push = (e) => out.push({ order: 0, memo: 0, cash: true, ...e });
 
     Money.all().forEach((r) => {
       const c = Money.catOf(r.cat);
@@ -45,19 +46,21 @@ window.MoneyLedger = (() => {
 
     MoneyDebts.all().forEach((d) => {
       const owe = d.dir === 'owe';
+      const cash = d.cash !== false;
       const key = MoneyDebts.keyOf(d.person);
       const stamp = String(d.createdAt || d.date);
       const amount = Number(d.amount) || 0;
       push({
-        kind: owe ? 'borrow' : 'lend', ref: key, date: d.date, stamp, delta: owe ? amount : -amount,
+        kind: owe ? 'borrow' : 'lend', ref: key, date: d.date, stamp,
+        delta: cash ? (owe ? amount : -amount) : 0, memo: amount, cash,
         emoji: owe ? '🙇' : '🤝', title: (owe ? 'Borrowed from ' : 'Lent to ') + d.person,
-        sub: d.note ? 'Debt  |  ' + d.note : 'Debt'
+        sub: (cash ? 'Debt, cash' : 'Debt, on account') + (d.note ? '  |  ' + d.note : '')
       });
       MoneyDebts.payments(d).forEach((p) => {
         const x = Number(p.amount) || 0;
         push({
-          order: 1, kind: owe ? 'repay' : 'received', ref: key, date: p.date, stamp, delta: owe ? -x : x,
-          emoji: '💸', title: owe ? 'Paid back ' + d.person : d.person + ' paid me back', sub: 'Debt payment'
+          order: 1, kind: owe ? 'repay' : 'received', ref: key, date: p.date, stamp, delta: owe ? -x : x, memo: x,
+          emoji: '💸', title: owe ? 'Paid back ' + d.person : d.person + ' paid me back', sub: 'Debt payment, cash'
         });
       });
     });
@@ -73,7 +76,15 @@ window.MoneyLedger = (() => {
     return e.length ? e[e.length - 1].balance : opening();
   }
 
-  /* ---------- one month ---------- */
+  // Cash, receivable, payable, total assets and net worth.
+  function position() {
+    const cash = balance();
+    const t = MoneyDebts.totals();
+    const assets = round2(cash + t.owed);
+    return { cash, receivable: t.owed, payable: t.owe, assets, equity: round2(assets - t.owe) };
+  }
+
+  /* ---------- one month (cash only: on-account entries add 0) ---------- */
   function flows(ym) {
     const es = entries().filter((e) => String(e.date).startsWith(ym));
     const sum = (kinds) => round2(es.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + Math.abs(e.delta), 0));
@@ -87,12 +98,12 @@ window.MoneyLedger = (() => {
     return f;
   }
 
-  // Money still open that has a pay-back date on or before the end of the month (late ones included).
+  // Money still open with a pay-back date on or before the end of the month (late ones included).
   // dir 'owe' = what I must pay, 'owed' = what is due back to me.
   function dueByMonthEnd(ym, dir) {
     const end = Money.addMonths(ym, 1) + '-01';
     return round2(MoneyDebts.open(dir).filter((d) => d.due && d.due < end).reduce((n, d) => n + MoneyDebts.left(d), 0));
   }
 
-  return { hasOpening, opening, setOpening, entries, balance, flows, dueByMonthEnd };
+  return { hasOpening, opening, setOpening, entries, balance, position, flows, dueByMonthEnd };
 })();

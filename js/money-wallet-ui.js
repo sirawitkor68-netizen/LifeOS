@@ -47,7 +47,7 @@ window.MoneyWalletUI = (() => {
       : none
         ? 'Counted from the first thing you added. Set your starting balance so it matches your real wallet.'
         : 'Starting balance ' + fmt(MoneyLedger.opening()) + ' plus everything below.';
-    return UI.card({ title: 'Balance now', icon: '🏦' },
+    return UI.card({ title: 'Cash balance', icon: '💵' },
       h('p', { class: 'money-total', text: signed(b) }),
       h('p', { class: 'muted', text }),
       gap(8),
@@ -64,7 +64,7 @@ window.MoneyWalletUI = (() => {
     const after = round2(b - bills - owe);
     return UI.card({ title: 'Coming up this month', icon: '🔮' },
       h('div', {},
-        line('🏦 Balance now', signed(b)),
+        line('💵 Cash now', signed(b)),
         bills > 0 ? line('🔁 Bills still to pay', '− ' + fmt(bills)) : null,
         owe > 0 ? line('🙇 Debts to pay back', '− ' + fmt(owe)) : null,
         line((after >= 0 ? '🌿' : '🌦️') + ' After those', signed(after))),
@@ -87,6 +87,18 @@ window.MoneyWalletUI = (() => {
       line('Total out', fmt(f.out)),
       gap(10),
       line(f.net >= 0 ? '🌿 More in than out' : '🌦️ More out than in', fmt(Math.abs(f.net))));
+  }
+
+  function positionCard() {
+    const p = MoneyLedger.position();
+    return UI.card({ title: 'What I really have', icon: '⚖️' },
+      h('div', {},
+        line('💵 Cash', signed(p.cash)),
+        line('🤝 Owed to me (receivable)', '+ ' + fmt(p.receivable)),
+        line('Total assets', signed(p.assets)),
+        line('🙇 I owe (payable)', '− ' + fmt(p.payable)),
+        line('⚖️ Net worth', signed(p.equity))),
+      h('p', { class: 'muted', style: 'margin-top:8px', text: 'Lending or borrowing cash moves money between cash and owed, so your net worth stays the same. Only spending, income and debts on account change it.' }));
   }
 
   /* ---------- the list ---------- */
@@ -112,8 +124,8 @@ window.MoneyWalletUI = (() => {
         h('span', { class: 'task-title', text: e.emoji + ' ' + e.title }),
         h('span', { class: 'task-sub muted', text: e.sub })),
       h('div', { style: 'text-align:right' },
-        h('div', { class: 'money-amt', style: e.delta > 0 ? 'color:var(--ok)' : null, text: plus(e.delta) }),
-        h('div', { class: 'task-sub muted', text: 'Balance ' + signed(e.balance) })));
+        h('div', { class: 'money-amt', style: e.delta > 0 ? 'color:var(--ok)' : null, text: e.delta === 0 ? fmt(e.memo || 0) : plus(e.delta) }),
+        h('div', { class: 'task-sub muted', text: e.delta === 0 ? '🧾 On account, no cash moved' : 'Cash ' + signed(e.balance) })));
   }
 
   function activityCard(ym) {
@@ -150,8 +162,8 @@ window.MoneyWalletUI = (() => {
     const on = MoneySafe.debtsOn();
     return UI.card({ title: 'Linked to Safe to Spend', icon: '🔗' },
       h('p', { class: 'muted', text: on
-        ? 'Debts are part of Safe to Spend: money you borrow adds to it, money you lend or pay back lowers it, and debts due this month are set aside.'
-        : 'Safe to Spend uses only your income, bills and savings. Debts show in your balance but are not counted there.' }),
+        ? 'Cash from debts is part of Safe to Spend: cash you borrow adds to it, cash you lend or pay back lowers it, and debts you owe that are due this month are set aside. Borrowed money is not income, so turn this off if you want to be careful.'
+        : 'Safe to Spend uses only your income, bills and savings. Debts still show in your cash balance but are not counted there.' }),
       gap(8),
       UI.chip(on ? '✅ Debts count in Safe to Spend' : '⬜ Debts do not count', {
         onClick: () => { MoneySafe.setDebtsOn(!on); refresh(); }
@@ -163,16 +175,16 @@ window.MoneyWalletUI = (() => {
   function balanceParts(ym) {
     if (ym !== Money.thisMonth()) return [];
     if (!MoneyLedger.hasOpening() && !MoneyLedger.entries().length) return [];
-    return [UI.card({ title: 'Balance', icon: '🏦' },
+    return [UI.card({ title: 'Cash balance', icon: '💵' },
       h('p', { class: 'money-total', text: signed(MoneyLedger.balance()) }),
-      h('p', { class: 'muted', text: 'Spending, income, bills and debts together.' }),
+      h('p', { class: 'muted', text: 'Real cash only. Debts on account are not counted.' }),
       gap(8),
       UI.button('🏦 Open wallet', { onClick: () => { location.hash = '#/money/wallet'; } })), gap()];
   }
 
   function render(root) {
     const ym = MoneyPlan.view();
-    root.append(UI.pageHeader('Wallet', 'Every baht in one place'), MoneyPlanUI.nav('wallet'), gap(), balanceCard(), gap());
+    root.append(UI.pageHeader('Wallet', 'Every baht in one place'), MoneyPlanUI.nav('wallet'), gap(), balanceCard(), gap(), positionCard(), gap());
     if (ym === Money.thisMonth()) {
       const c = comingCard();
       if (c) root.append(c, gap());

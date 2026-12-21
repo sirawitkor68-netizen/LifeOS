@@ -64,7 +64,7 @@ window.MoneyDebts = (() => {
     let due = d.due === 'none' || !d.due ? '' : String(d.due);
     if (due && !DATE.test(due)) return fail('That pay-back date is not valid.');
     if (due && due < date) return fail('The pay-back date is before the date it happened.');
-    return { ok: true, data: { dir: d.dir, person, amount, date, due, note: String(d.note || '').trim().slice(0, 80) } };
+    return { ok: true, data: { dir: d.dir, person, amount, date, due, cash: d.cash !== false, note: String(d.note || '').trim().slice(0, 80) } };
   }
 
   function add(d) {
