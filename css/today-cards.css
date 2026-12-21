@@ -42,3 +42,37 @@
   background: var(--surface-2);
 }
 .wake-offer p { margin-bottom: 10px; font-family: var(--font-ui); font-size: 16.5px; }
+
+/* Habits card */
+.habit-note { margin-bottom: 10px; font-size: 16.5px; }
+.habit-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.habit-days { margin-bottom: 2px; }
+.habit-letter { text-align: center; font-family: var(--font-ui); font-size: 16.5px; color: var(--muted); }
+.habit-letter.today { color: var(--text); font-weight: 700; }
+.habit-row { margin-top: 14px; }
+.habit-top { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.habit-btn { flex: 1; text-align: left; }
+.habit-btn.on { background: var(--ok); color: var(--on-ok); }
+.habit-count { font-family: var(--font-ui); font-size: 16.5px; white-space: nowrap; }
+.habit-dot {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.habit-box {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--shadow);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+.habit-dot.on .habit-box { background: var(--ok); }
+.habit-dot.today .habit-box { border-color: var(--accent); }
+.habit-dot:active .habit-box { transform: translate(1px, 1px); }
