@@ -12,7 +12,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -117,7 +117,7 @@ label.field > input, label.field > select, label.field > textarea { margin-top: 
   border-radius: 50%;
   background: var(--surface);
 }
-.ring > span { grid-area: 1 / 1; z-index: 1; font-family: var(--font-ui); font-weight: 700; font-size: 15px; }
+.ring > span { grid-area: 1 / 1; z-index: 1; font-family: var(--font-ui); font-weight: 700; font-size: 16.5px; }
 
 /* List rows */
 .list { display: flex; flex-direction: column; }
@@ -180,7 +180,7 @@ label.field > input, label.field > select, label.field > textarea { margin-top: 
 .swatches span { display: block; width: 18px; height: 34px; }
 .theme-text { flex: 1; min-width: 0; }
 .theme-name { display: block; font-size: 19px; font-weight: 700; }
-.theme-note { display: block; font-size: 15px; color: var(--muted); }
+.theme-note { display: block; font-size: 16.5px; color: var(--muted); }
 
 /* Modal (bottom sheet on phone) */
 .overlay {

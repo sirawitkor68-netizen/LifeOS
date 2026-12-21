@@ -1,4 +1,4 @@
-/* LifeOS settings-look.js: theme picker, pixel-font switch, and apply() for the saved look. */
+/* LifeOS settings-look.js: theme picker, pixel-font picker, pixel-font switch, and apply() for the saved look. */
 window.LifeOSLook = (() => {
   'use strict';
   const { h } = UI;
@@ -13,12 +13,22 @@ window.LifeOSLook = (() => {
   // Unknown or old values (like "dark" from Phase 0) fall back to Sunset Pop.
   const byId = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
 
+  const FACES = [
+    { id: 'departure', name: 'Departure Mono', note: 'Sharp and clear numbers (default)' },
+    { id: 'vt323', name: 'VT323', note: 'Thin old-computer terminal style' },
+    { id: 'dotgothic', name: 'DotGothic16', note: 'Round dot-matrix style (bigger download the first time)' },
+    { id: 'pixelify', name: 'Pixelify Sans (old)', note: 'The first font. Some numbers look alike.' }
+  ];
+  // Unknown or missing values fall back to Departure Mono.
+  const faceOf = (id) => FACES.find((f) => f.id === id) || FACES[0];
+
   function apply() {
     const s = Store.settings();
     const t = byId(s.theme);
     const root = document.documentElement;
     root.dataset.theme = t.id;
     root.dataset.pixel = s.pixelFont ? 'on' : 'off';
+    root.dataset.pixelface = faceOf(s.pixelFace).id;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t.bg);
   }
@@ -44,6 +54,20 @@ window.LifeOSLook = (() => {
       active ? h('span', { class: 'badge ok', text: 'In use' }) : null);
   }
 
+  function fontCard(s) {
+    const face = faceOf(s.pixelFace);
+    const sample = '0123456789  ฿1,280  2 vs 8  Today\'s Main Quest';
+    return UI.card({ title: 'Pixel font', icon: '🔠' },
+      h('div', { class: 'stack' },
+        h('div', { class: 'btn-group' }, FACES.map((f) => UI.chip(f.name, {
+          active: f.id === face.id, onClick: () => save({ pixelFace: f.id })
+        }))),
+        h('p', { class: 'muted', text: face.note }),
+        h('div', { style: 'font-family:var(--font-ui);font-size:22px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere', text: sample }),
+        h('div', { style: 'font-family:var(--font-ui);font-size:16.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere', text: sample }),
+        h('p', { class: 'muted', text: 'Used for buttons, labels, numbers, the timer and money. Big titles stay in Press Start 2P.' })));
+  }
+
   function render(root) {
     const s = Store.settings();
     const current = byId(s.theme).id;
@@ -52,6 +76,8 @@ window.LifeOSLook = (() => {
       UI.pageHeader('Look', 'Pick your style'),
       UI.card({ title: 'Theme', icon: '🎨' },
         h('div', { class: 'stack' }, THEMES.map((t) => themeButton(t, t.id === current)))),
+      h('div', { style: 'height:12px' }),
+      fontCard(s),
       h('div', { style: 'height:12px' }),
       UI.card({ title: 'Pixel font everywhere', icon: '🔤' },
         h('div', { class: 'stack' },

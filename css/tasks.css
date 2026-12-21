@@ -1,7 +1,7 @@
 /* LifeOS tasks.css: task rows, the + button, timer. */
 
 /* Five tabs now, so the labels are a little smaller */
-#tabbar a { font-size: 13px; }
+#tabbar a { font-size: 16.5px; }
 
 .task-row {
   display: flex;
@@ -30,7 +30,7 @@
   cursor: pointer;
 }
 .task-title { font-family: var(--font-ui); font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
-.task-sub { font-size: 15px; }
+.task-sub { font-size: 16.5px; }
 .task-row .chev { color: var(--muted); font-family: var(--font-ui); font-size: 26px; }
 
 .form-label {

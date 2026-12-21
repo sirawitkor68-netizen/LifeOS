@@ -1,6 +1,6 @@
 :root {
   --font-title: "Press Start 2P", "Courier New", ui-monospace, monospace;
-  --font-ui: "Pixelify Sans", ui-monospace, "Courier New", monospace;
+  --font-ui: "Departure Mono", ui-monospace, "Courier New", monospace;
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --radius: 6px;
   --radius-sm: 4px;
@@ -107,7 +107,7 @@ canvas, .pixel { image-rendering: pixelated; }
   color: var(--muted);
   text-decoration: none;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 16.5px;
   font-weight: 600;
 }
 #tabbar a .ico { font-size: 24px; }
