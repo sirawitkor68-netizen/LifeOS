@@ -1,0 +1,103 @@
+# LifeOS PROGRESS
+
+Read this first in any new chat. Status words: VERIFIED (seen in code or output), INFERRED (likely, not confirmed), UNKNOWN (ask the owner).
+
+## 1. Project
+- LifeOS: personal life app. Pixel style, plain HTML/CSS/JS, no framework, data in localStorage.
+- Live: https://sirawitkor68-netizen.github.io/LifeOS/ (GitHub Pages). Folder on Mac: ~/LifeOS.
+- Owner is a beginner. Works in Terminal, TextEdit, Safari. UI text is English. Currency baht.
+- Timezone: Store.todayKey() always uses the fixed Asia/Bangkok constant. settings.timezone is stored but never read for dates (VERIFIED).
+
+## 2. How we work (rules)
+1. Reply in English, warm and direct, no padding.
+2. Never guess file contents. Ask for read-only commands (cat, grep, ls). Give COMPLETE files, or patch scripts where every edit matches exactly once and prints ALL PATCHES OK or FAILED.
+3. Every step: safety git commit, files or patch, node --check on every JS file touched, test checklist (Mac localhost:8080 with Cmd+Shift+R twice, and iPhone), git commit, push and deploy steps, then WAIT for OK.
+4. Say where to paste: Terminal for shell, Safari console only for JavaScript. Say "don't run twice" for patch scripts.
+5. Any app file added or changed: bump CACHE_VERSION in sw.js and add new files to the CORE list. Export a backup on the phone before deploying.
+6. Warn about wrong or confusing logic. Mark VERIFIED, INFERRED, UNKNOWN.
+7. No code unless the owner asks for the step. Do not start the next phase until OK.
+8. Wording warm and neutral: no guilt, no red alarms for lateness or overspending.
+9. Never delete data or features. Hide instead.
+10. Keep files small (older rule: under about 300 lines each).
+
+## 3. File map (about 8,500 lines, about 60 files)
+- index.html, sw.js, manifest.json, icon-generator.html
+- css/: base, components, themes, fonts, today, tasks, quests, focus, checkin, buddy, island, pick, money, charts
+- js/store.js: the ONLY file allowed to touch localStorage
+- js/app.js: hash router, tab bar, + button, More screen
+- js/ui.js: shared UI helpers. UI.h, UI.card, UI.button, UI.pageHeader and others
+- js/today.js, days.js, plan.js, checkin.js: Today screen, daily record, plan my day, evening check-in
+- js/tasks*.js, focus*.js: tasks and focus timer
+- js/quests*.js, quest-*.js, pick.js: quests
+- js/buddy*.js, sprites.js, island*.js: buddy and island
+- js/money*.js, pie.js: money (spending, income, budgets, bills, safe to spend, debts, wallet, stats)
+- js/life-stats*.js: whole-app My stats
+- js/settings.js, settings-look.js: settings, backup, Look screen
+- js/quick-timer.js: UNUSED leftover (VERIFIED nothing loads it). Kept, not in sw.js.
+- fonts/: DepartureMono (default UI), PressStart2P (big titles), VT323, DotGothic16, PixelifySans
+
+## 4. Storage (store.js)
+- Key prefix "lifeos:". One meta record: schemaVersion, createdAt, lastExportAt, lastChangeAt. (VERIFIED)
+- SCHEMA_VERSION = 2. Migration loop exists. A step must THROW if it fails. (VERIFIED)
+- Store has collections (arrays of records with id, createdAt, updatedAt) and settings. No single-object storage. (VERIFIED)
+- Collections in use: quests, days, money, debts, bills, tasks, focus. money and bills share code: a paid bill is a normal money expense with billId and billMonth. (VERIFIED names; "days" contents INFERRED: check-in and main item)
+- Export loops over ALL lifeos: keys except meta, so new data is included automatically. Import accepts any object or array section and rolls back on failure. (VERIFIED)
+- New keys with safe defaults need NO schemaVersion bump. Avoid bumping: an older app refuses newer backups.
+- Settings keys seen in code: theme, pixelFont, pixelFace, timezone, currency, moneySavings, moneyOpening, moneyDebtsInSafe, moneyBudgets, moneyCats, lastDebtDir, lastTaskType, lastMoneyCat, lastIncomeSource, lastBedtime, lastFocus, focusRun, checkinHour, questsSeeded, buddy, buddyStage, buddySnooze, buddyAsked, buddyAskDone, buddyAsk.
+- Defaults: theme sunset, timezone Asia/Bangkok, currency THB.
+
+## 5. Router (app.js)
+- Routes: today, plan, checkin, focus, buddy, island, tasks, quests, money, more, settings, look, stats. Each has tab, sec, fab, render. Unknown hash falls back to Today. Old #/quests/trophies goes to island. (VERIFIED)
+- Tabs today: Today, Tasks, Quests, Money, More. The + button is a floating button that opens Add Task, shown only on Today and Tasks.
+- More has a disabled "Habits and health" row (placeholder).
+- Step 2 note: when tabs move into More, those routes must use tab: 'more' so a tab shows as active.
+
+## 6. Money rules (verified in earlier chat)
+- Cash = starting balance + income + cash borrowed + cash received back - spent (bills included) - cash lent - cash paid back.
+- A debt with cash:false is "on account": moves no cash until a payment is made. Payments always move cash.
+- Net worth = cash + owed to me - I owe. Debts never count as spending.
+- Safe to Spend = (income + cash debts in - cash debts out - debts I owe due this month - bills still to pay - savings goal - spent) / days left. Switch settings.moneyDebtsInSafe, default on.
+- Wallet and Stats store nothing; they are calculated.
+- UNKNOWN: owner once saw cash move on an on-account debt. Probably Safe to Spend (debts due this month) or a cash-saved debt. Ask if it still happens.
+
+## 7. Done / deployed state
+- Built: Today, Tasks, Quests, Focus timer, Buddy and Island, Money, My stats, 5 themes, Look screen, Export/Import backup, Departure Mono font update.
+- sw.js CACHE_VERSION = v23 (local). Font update tested OK by owner.
+- GitHub origin/main is at 6c47d8b ("S1: whole-app stats"). 4 local commits are NOT pushed: Wallet link, My stats on More, before fonts, fonts (v23). Plan: push once after Step 1a is tested. Export a phone backup first.
+- sw.js check done: every CORE file exists. No missing fonts.
+
+## 8. Not existing yet (VERIFIED by search)
+- Habits, wake-up, calories, weight: no code.
+- Mood and energy (1 to 5) exist in the evening check-in (checkin.js) and are charted in My stats. Step 4 can reuse them.
+
+## 9. Plan: SIMPLE MODE
+Goal: useful in 30 seconds a day. 1 to 2 taps, no required typing on Today. Keep pixel style and themes. Departure Mono for numbers.
+- Step 0: PROGRESS.md (this file).
+- Step 1 is split:
+  - 1a Wake-up card
+  - 1b Habits card
+  - 1c Calories card (setup, presets, bar)
+  - 1d Weight check-in
+  - 1e Spending card and shortcut row
+  New cards go in a new file (js/today-cards.js) ABOVE the old Today content. today.js stays almost untouched. Old content moves to More in Step 2.
+- Step 2: tabs become Today | + | More. + opens a menu of quick actions (proposed: Add spending, Add task, Log a meal, Weigh in, Start focus, Evening check-in). Settings toggles "Show buddy & island" and "Simple Money". Check nothing becomes unreachable and old links work.
+- Step 3: Money fixes. Exclude borrowed cash from Safe to Spend (conflicts with the formula above; warn first). Add "this was a purchase" for on-account debts.
+- Step 4: Progress Board (display only): monthly habit grid, daily %, per-habit bars, mood/energy lines (reuse check-in data), month switcher, summary stats. Turns on the "Habits and health" row.
+
+## 10. Decisions so far
+- Wake-up: one tap "I'm up" stamps the time, editable afterwards. Start target 10:30, goal 07:00, moves 15 min earlier after 5 of last 7 days hit, counting only days since the last move. Unlogged days are not hits and never shown red. "Pause this week" switch: target never moves while paused. Target only moves earlier, stops at 07:00.
+- Habits: Gym, Read, Ate healthy, Main Quest. Plain ticks (Main Quest not linked yet). Stored by ID so renaming keeps history. Tapping a past dot toggles that day.
+- Calories: Mifflin-St Jeor. Suggested target = maintenance - 400 but never below estimated BMR. Note: estimate, not medical advice. No deficit suggestion under 18. Sex options: Male / Female / Prefer not to say (average). Over-target uses neutral colour and wording. NO seeded meal presets: owner adds meals manually; "Add a meal" must be easy to find.
+- Weight trend: weigh in any time; the line averages entries from the last 7 days; gentle weekly nudge, never a "missed" message.
+- Spending card: reuse the money collection. Lean: show only entries WITHOUT billId (INFERRED, owner can change). Preset chips (for example 20, 50, 100) plus a number field.
+- New data: collections for logs (habit ticks, meals, weights, wake-ups); nested settings for small config. No store.js edit. Dates via Store.todayKey().
+
+## 11. Open items
+- UNKNOWN: quest rules (limits, idea waiting days, inactive check, wishlist wait).
+- UNKNOWN: whether pixel fonts have the baht sign. Test at the Spending card.
+- UNKNOWN: contents of today.js, days.js, today.css, ui.js. Ask at Step 1a.
+- Known weak spots: no automated tests, manual backup, iPhone Safari can clear storage if not on the Home Screen, 31 daily bars narrow on iPhone, Copy reminder uses the clipboard, original SPEC.md lost.
+- DotGothic16-Regular.ttf (2 MB) is in fonts/ but not pre-cached. The Latin woff2 is used.
+
+## 12. Change log
+- Step 0: PROGRESS.md created. No app files changed.
