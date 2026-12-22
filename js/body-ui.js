@@ -123,5 +123,5 @@ window.BodyUI = (() => {
       UI.button('Log weight', { onClick: () => openForm(null) }));
   }
 
-  return { card, nudge };
+  return { card, nudge, openForm };
 })();

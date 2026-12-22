@@ -127,5 +127,5 @@ window.WakeUI = (() => {
     return UI.card({ title: 'Wake-up', icon: '⏰', class: 'wake-card' }, kids);
   }
 
-  return { card };
+  return { card, imUp };
 })();

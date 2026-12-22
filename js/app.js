@@ -21,6 +21,8 @@
       UI.button('📈 My stats', { block: true, onClick: () => { location.hash = '#/stats'; } }),
       UI.card({},
         h('div', { class: 'list' },
+          row('✅', 'Tasks', '#/tasks', false),
+          row('⚔️', 'Quests', '#/quests', false),
           row('🏝️', 'My island', '#/island', false),
           row('🐾', 'My buddy', '#/buddy', false),
           row('🎨', 'Look and feel', '#/look', false),
@@ -48,11 +50,11 @@
     focus:    { tab: 'today',  sec: 'study',  fab: false, render: (root, p) => window.FocusUI.render(root, p) },
     buddy:    { tab: 'today',  sec: 'family', fab: false, render: (root, p) => window.BuddyUI.render(root, p) },
     island:   { tab: 'today',  sec: 'future', fab: false, render: (root, p) => window.IslandUI.render(root, p) },
-    tasks:    { tab: 'tasks',  sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
-    quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
+    tasks:    { tab: 'more',   sec: 'study',  fab: true,  render: (root, p) => window.TasksUI.render(root, p) },
+    quests:   { tab: 'more',   sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
     money:    { tab: 'money',  sec: 'money',  fab: false, render: (root, p) => window.MoneyUI.render(root, p) },
     more:     { tab: 'more',   sec: 'mind',   fab: false, render: renderMore },
-    eat:      { tab: 'eat',    sec: 'health', fab: false, render: (root, p) => window.EatUI.render(root, p) },
+    eat:      { tab: 'eat',    sec: 'health', fab: true,  render: (root, p) => window.EatUI.render(root, p) },
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
     look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) },
     stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) }
@@ -99,7 +101,7 @@
   Store.on('corrupt', (d) => UI.toast('Data "' + d.name + '" could not be read. Nothing was overwritten.', { tone: 'danger', ms: 6000 }));
   Store.on('error', (d) => UI.toast('Storage problem: ' + d.type, { tone: 'danger', ms: 6000 }));
 
-  document.getElementById('fab').addEventListener('click', () => TasksUI.openAdd());
+  document.getElementById('fab').addEventListener('click', () => AddMenu.open());
   window.addEventListener('hashchange', () => render(false));
   render(false);
 
