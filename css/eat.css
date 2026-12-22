@@ -58,3 +58,21 @@
   background: var(--surface-2);
 }
 .body-nudge p { margin-bottom: 8px; font-family: var(--font-ui); font-size: 16.5px; }
+
+/* Today's Nutrition layout */
+.eat-sum-kcal { margin-top: 6px; font-family: var(--font-ui); font-size: 26px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.eat-sum-kcal.good { color: var(--ok); }
+.eat-sum-kcal.close { color: #F2B134; }
+.eat-sum-kcal.over { color: var(--danger); }
+.eat-bar { margin-top: 10px; }
+.eat-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.eat-col { min-width: 0; }
+.eat-col-num { font-family: var(--font-ui); font-size: 22px; font-weight: 700; line-height: 1.2; }
+.eat-col-num.prot { color: var(--ok); }
+.eat-col-num.fat { color: #D9A441; }
+.eat-col-num.carb { color: var(--link); }
+.eat-col-num.is-over { color: var(--danger); }
+.eat-col-label { margin-top: 6px; font-family: var(--font-ui); font-size: 16.5px; }
+.eat-col-sub { font-size: 16.5px; }
+.eat-col-over { margin-top: 4px; color: var(--danger); font-family: var(--font-ui); font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; }
+.eat-divider { margin: 16px 0 4px; border-top: 2px dashed var(--line); }

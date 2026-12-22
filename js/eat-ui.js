@@ -187,7 +187,7 @@ window.EatUI = (() => {
     const s = E.status(t.kcal, c.target);
     root.append(
       UI.pageHeader('Eat', 'Calories and macros'),
-      summaryCard(t, c, s), gap(),
+      EatSummary.card(t, c, s), gap(),
       EatMealsUI.card(), gap(),
       addCard(), gap(),
       entriesCard(E.entries(day)), gap(),
