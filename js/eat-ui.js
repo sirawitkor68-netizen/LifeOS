@@ -192,6 +192,7 @@ window.EatUI = (() => {
       addCard(), gap(),
       entriesCard(E.entries(day)), gap(),
       targetCard(c), gap(),
+      FatLossUI.card(), gap(),
       BodyUI.card());
   }
 
