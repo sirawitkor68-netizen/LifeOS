@@ -191,7 +191,8 @@ window.EatUI = (() => {
       EatMealsUI.card(), gap(),
       addCard(), gap(),
       entriesCard(E.entries(day)), gap(),
-      targetCard(c));
+      targetCard(c), gap(),
+      BodyUI.card());
   }
 
   /* ---------- small card on Today ---------- */
@@ -216,6 +217,8 @@ window.EatUI = (() => {
     kids.push(...macroBanners(t, c), chips());
     const mealChips = EatMealsUI.todayChips();
     if (mealChips) kids.push(mealChips);
+    const nudge = BodyUI.nudge();
+    if (nudge) kids.push(nudge);
     kids.push(gap(10), UI.button('Open Eat', { onClick: () => go('#/eat') }));
     return UI.card({ title: 'Eat', icon: '🍚', class: 'eat-card' }, kids);
   }

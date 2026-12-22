@@ -46,3 +46,15 @@
 .eat-list { margin-top: 10px; }
 .eat-meal { padding: 10px 0; border-bottom: 2px dashed var(--line); }
 .eat-meal:last-child { border-bottom: 0; }
+
+/* Body card */
+.body-big { font-family: var(--font-ui); font-size: 33px; font-weight: 700; line-height: 1.2; }
+.body-head { margin-top: 16px; font-weight: 700; }
+.body-nudge {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.body-nudge p { margin-bottom: 8px; font-family: var(--font-ui); font-size: 16.5px; }

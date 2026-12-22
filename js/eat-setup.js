@@ -11,7 +11,7 @@ window.EatSetup = (() => {
     const c = E.config();
     const st = {
       sex: c.sex, age: c.age ? String(c.age) : '', height: c.height ? String(c.height) : '',
-      weight: c.weight ? String(c.weight) : '', activity: c.activity
+      weight: Body.latest() ? String(Body.latest().weight) : (c.weight ? String(c.weight) : ''), activity: c.activity
     };
     const body = h('div', { class: 'stack' });
     const m = UI.modal({ title: 'Daily target', content: body, actions: [] });
