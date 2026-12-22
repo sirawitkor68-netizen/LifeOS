@@ -1,0 +1,40 @@
+/* LifeOS eat.css: Eat screen and the Eat card on Today. */
+.eat-big { font-family: var(--font-ui); font-size: 33px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.eat-big.over { color: var(--danger); }
+.eat-unit { font-size: 16.5px; font-weight: 400; color: var(--muted); }
+.eat-line { margin: 6px 0 8px; font-family: var(--font-ui); font-size: 16.5px; }
+.eat-small { margin-top: 6px; font-size: 16.5px; }
+.eat-pick { font-family: var(--font-ui); font-size: 22px; font-weight: 700; }
+.eat-quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.eat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* Over or close to the target. The danger colour is on purpose. */
+.eat-banner {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 700;
+}
+.eat-banner.over { background: var(--danger); color: var(--on-danger); }
+.eat-banner.close { background: #F2B134; color: #1E1330; }
+.eat-over .bar { border-color: var(--danger); }
+.eat-over .bar > span { background: repeating-linear-gradient(90deg, var(--danger) 0 10px, transparent 10px 13px); }
+.eat-close .bar > span { background: repeating-linear-gradient(90deg, #F2B134 0 10px, transparent 10px 13px); }
+
+/* Entries */
+.eat-entry { padding: 10px 0; border-bottom: 2px dashed var(--line); }
+.eat-entry:last-child { border-bottom: 0; }
+.eat-entry-top { display: flex; gap: 10px; align-items: baseline; font-family: var(--font-ui); font-size: 16.5px; }
+.eat-time { color: var(--muted); }
+.eat-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.eat-kcal { font-weight: 700; white-space: nowrap; }
+.eat-entry-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+/* Six tabs on a phone: keep the labels from crowding */
+@media (max-width: 440px) {
+  #tabbar a { font-size: 13px; }
+  #tabbar a .ico { font-size: 22px; }
+}

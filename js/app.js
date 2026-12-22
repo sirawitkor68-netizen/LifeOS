@@ -52,6 +52,7 @@
     quests:   { tab: 'quests', sec: 'quests', fab: false, render: (root, p) => window.QuestsUI.render(root, p) },
     money:    { tab: 'money',  sec: 'money',  fab: false, render: (root, p) => window.MoneyUI.render(root, p) },
     more:     { tab: 'more',   sec: 'mind',   fab: false, render: renderMore },
+    eat:      { tab: 'eat',    sec: 'health', fab: false, render: (root, p) => window.EatUI.render(root, p) },
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
     look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) },
     stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) }
