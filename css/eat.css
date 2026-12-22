@@ -38,3 +38,11 @@
   #tabbar a { font-size: 13px; }
   #tabbar a .ico { font-size: 22px; }
 }
+
+/* Saved meals and macro warnings */
+.eat-red { color: var(--danger); font-weight: 700; }
+.eat-entry-actions { flex-wrap: wrap; }
+.eat-quick .chip { max-width: 100%; height: auto; padding-top: 6px; padding-bottom: 6px; text-align: left; overflow-wrap: anywhere; }
+.eat-list { margin-top: 10px; }
+.eat-meal { padding: 10px 0; border-bottom: 2px dashed var(--line); }
+.eat-meal:last-child { border-bottom: 0; }

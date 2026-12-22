@@ -15,6 +15,16 @@ window.EatUI = (() => {
   const chips = () => h('div', { class: 'eat-quick' },
     [100, 250, 500].map((n) => h('button', { type: 'button', class: 'chip', onClick: () => quickAdd(n) }, '+' + n)));
 
+  function macroBanners(t, c) {
+    const out = [];
+    [['FAT', t.fat, c.fat], ['CARBS', t.carbs, c.carbs]].forEach(([label, v, goal]) => {
+      if (goal > 0 && v > goal) {
+        out.push(h('div', { class: 'eat-banner over', role: 'status', text: label + ' OVER by ' + E.fmt(v - goal) + ' g' }));
+      }
+    });
+    return out;
+  }
+
   function banner(s) {
     if (s.id === 'over') return h('div', { class: 'eat-banner over', role: 'status', text: 'OVER by ' + E.fmt(s.over) + ' kcal' });
     if (s.id === 'close') return h('div', { class: 'eat-banner close', role: 'status', text: 'Almost at target: ' + E.fmt(s.left) + ' kcal left' });
@@ -27,7 +37,13 @@ window.EatUI = (() => {
     const part = (label, v, goal) => label + ' ' + E.fmt(v) + (goal > 0 ? ' / ' + E.fmt(goal) : '') + ' g';
     const kids = [h('p', { class: 'eat-line', text: part('Protein', t.protein, c.protein) })];
     if (c.protein > 0) kids.push(UI.progressBar(t.protein / c.protein));
-    kids.push(h('p', { class: 'eat-line', text: part('Fat', t.fat, c.fat) + '  |  ' + part('Carbs', t.carbs, c.carbs) }));
+    const row = (label, v, goal) => {
+      const over = goal > 0 && v > goal;
+      const out = [h('p', { class: 'eat-line' + (over ? ' eat-red' : ''), text: part(label, v, goal) + (over ? '  OVER by ' + E.fmt(v - goal) + ' g' : '') })];
+      if (goal > 0) out.push(barBox({ id: over ? 'over' : 'ok' }, v / goal));
+      return out;
+    };
+    kids.push(...row('Fat', t.fat, c.fat), ...row('Carbs', t.carbs, c.carbs));
     return kids;
   }
 
@@ -97,7 +113,8 @@ window.EatUI = (() => {
       parts.length ? h('div', { class: 'muted eat-small', text: parts.join(' | ') + ' g' }) : null,
       h('div', { class: 'eat-entry-actions' },
         h('button', { type: 'button', class: 'btn btn-sm', onClick: () => openEdit(r) }, 'Edit'),
-        h('button', { type: 'button', class: 'btn btn-sm', onClick: () => askRemove(r) }, 'Remove')));
+        h('button', { type: 'button', class: 'btn btn-sm', onClick: () => askRemove(r) }, 'Remove'),
+        h('button', { type: 'button', class: 'btn btn-sm', onClick: () => EatMealsUI.openSave(r) }, 'Save as meal')));
   }
 
   /* ---------- cards on the Eat screen ---------- */
@@ -111,7 +128,7 @@ window.EatUI = (() => {
       if (b) kids.push(b);
       kids.push(barBox(s, t.kcal / c.target));
     }
-    kids.push(...macros(t, c));
+    kids.push(...macroBanners(t, c), ...macros(t, c));
     const avg = E.recentAverage();
     if (avg) {
       kids.push(h('p', { class: 'muted eat-small', text: 'Recent average: ' + E.fmt(avg.avg) + ' kcal a day over ' + avg.days + ' logged ' + (avg.days === 1 ? 'day' : 'days') + '. One big day does not undo a week.' }));
@@ -171,6 +188,7 @@ window.EatUI = (() => {
     root.append(
       UI.pageHeader('Eat', 'Calories and macros'),
       summaryCard(t, c, s), gap(),
+      EatMealsUI.card(), gap(),
       addCard(), gap(),
       entriesCard(E.entries(day)), gap(),
       targetCard(c));
@@ -195,7 +213,10 @@ window.EatUI = (() => {
       if (b && s.id === 'close') kids.push(b);
     }
     if (c.protein > 0) kids.push(h('p', { class: 'eat-line', text: 'Protein ' + E.fmt(t.protein) + ' / ' + E.fmt(c.protein) + ' g' }));
-    kids.push(chips(), gap(10), UI.button('Open Eat', { onClick: () => go('#/eat') }));
+    kids.push(...macroBanners(t, c), chips());
+    const mealChips = EatMealsUI.todayChips();
+    if (mealChips) kids.push(mealChips);
+    kids.push(gap(10), UI.button('Open Eat', { onClick: () => go('#/eat') }));
     return UI.card({ title: 'Eat', icon: '🍚', class: 'eat-card' }, kids);
   }
 
