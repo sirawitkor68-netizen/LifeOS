@@ -74,6 +74,15 @@ window.MoneyLedger = (() => {
       });
     });
 
+    MoneyPot.moves().forEach((r) => {
+      const into = r.dir === 'in';
+      push({
+        order: 1, kind: into ? 'potin' : 'potout', ref: r.id, date: r.date, stamp: String(r.createdAt || ''),
+        delta: into ? -(Number(r.amount) || 0) : (Number(r.amount) || 0), emoji: '📈',
+        title: into ? 'Moved to the pot' : 'Moved back from the pot', sub: 'Transfer, not spending'
+      });
+    });
+
     out.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.order - b.order || a.stamp.localeCompare(b.stamp));
     let bal = opening();
     out.forEach((e) => { bal = round2(bal + e.delta); e.balance = bal; });
@@ -89,9 +98,10 @@ window.MoneyLedger = (() => {
   function position() {
     const cash = balance();
     const t = MoneyDebts.totals();
-    const assets = round2(cash + t.owed);
+    const pot = MoneyPot.value();
+    const assets = round2(cash + t.owed + pot);
     const card = MoneyCard.owed();
-    return { cash, receivable: t.owed, payable: t.owe, card, assets, equity: round2(assets - t.owe - card) };
+    return { cash, receivable: t.owed, payable: t.owe, card, pot, assets, equity: round2(assets - t.owe - card) };
   }
 
   /* ---------- one month (cash only: on-account entries add 0) ---------- */
@@ -100,10 +110,10 @@ window.MoneyLedger = (() => {
     const sum = (kinds) => round2(es.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + Math.abs(e.delta), 0));
     const f = {
       income: sum(['income']), borrowed: sum(['borrow']), received: sum(['received']),
-      spent: sum(['expense', 'bill']), bills: sum(['bill']), lent: sum(['lend']), repaid: sum(['repay']), cardpaid: sum(['cardpay'])
+      spent: sum(['expense', 'bill']), bills: sum(['bill']), lent: sum(['lend']), repaid: sum(['repay']), cardpaid: sum(['cardpay']), potin: sum(['potin']), potout: sum(['potout'])
     };
-    f.in = round2(f.income + f.borrowed + f.received);
-    f.out = round2(f.spent + f.lent + f.repaid + f.cardpaid);
+    f.in = round2(f.income + f.borrowed + f.received + f.potout);
+    f.out = round2(f.spent + f.lent + f.repaid + f.cardpaid + f.potin);
     f.net = round2(f.in - f.out);
     return f;
   }

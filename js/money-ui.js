@@ -86,7 +86,8 @@ window.MoneyUI = (() => {
       UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
       gap(8),
       UI.button('📈 Stats for the whole app', { block: true, onClick: () => { location.hash = '#/money/life'; } }),
-      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for money charts.' }));
+      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for money charts.' }),
+      gap(), ...MoneyPotUI.assetsParts());
   }
 
   /* ---------- categories screen ---------- */

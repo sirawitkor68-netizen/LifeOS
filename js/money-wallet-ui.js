@@ -78,11 +78,11 @@ window.MoneyWalletUI = (() => {
     }
     return UI.card({ title: 'In and out', icon: '🔄' },
       h('div', { class: 'form-label', text: '⬇️ Money in' }),
-      h('div', {}, lines([['💵 Income', f.income], ['🙇 Borrowed', f.borrowed], ['🤝 Paid back to me', f.received]])),
+      h('div', {}, lines([['💵 Income', f.income], ['🙇 Borrowed', f.borrowed], ['🤝 Paid back to me', f.received], ['📈 Back from the pot', f.potout]])),
       line('Total in', fmt(f.in)),
       gap(10),
       h('div', { class: 'form-label', text: '⬆️ Money out' }),
-      h('div', {}, lines([['💸 Spent', f.spent], ['🤝 Lent', f.lent], ['🙇 Paid back by me', f.repaid], ['💳 Paid card bill', f.cardpaid]])),
+      h('div', {}, lines([['💸 Spent', f.spent], ['🤝 Lent', f.lent], ['🙇 Paid back by me', f.repaid], ['💳 Paid card bill', f.cardpaid], ['📈 Moved to the pot', f.potin]])),
       f.bills > 0 ? h('div', { class: 'task-sub muted', text: 'Spent includes bills: ' + fmt(f.bills) }) : null,
       line('Total out', fmt(f.out)),
       gap(10),
@@ -95,6 +95,7 @@ window.MoneyWalletUI = (() => {
       h('div', {},
         line('💵 Cash', signed(p.cash)),
         line('🤝 Owed to me (receivable)', '+ ' + fmt(p.receivable)),
+        p.pot > 0 ? line('📈 Stock pot', '+ ' + fmt(p.pot)) : null,
         line('Total assets', signed(p.assets)),
         line('🙇 I owe (payable)', '− ' + fmt(p.payable)),
         p.card > 0 ? line('💳 Owed on the card', '− ' + fmt(p.card)) : null,
@@ -111,6 +112,8 @@ window.MoneyWalletUI = (() => {
       const r = Money.get(e.ref);
       if (r && MoneyPlan.getBill(r.billId)) MoneyBillsUI.openBill(r.billId);
       else if (r) MoneyForm.open({ record: r, onDone: refresh });
+    } else if (e.kind === 'potin' || e.kind === 'potout') {
+      MoneyPotUI.openMove(MoneyPot.getMove(e.ref));
     } else if (e.kind === 'cardpay') {
       MoneyCardUI.openPay(MoneyCard.getPay(e.ref));
     } else if (e.kind === 'income') {
