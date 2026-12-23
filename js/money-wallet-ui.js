@@ -82,7 +82,7 @@ window.MoneyWalletUI = (() => {
       line('Total in', fmt(f.in)),
       gap(10),
       h('div', { class: 'form-label', text: '⬆️ Money out' }),
-      h('div', {}, lines([['💸 Spent', f.spent], ['🤝 Lent', f.lent], ['🙇 Paid back by me', f.repaid]])),
+      h('div', {}, lines([['💸 Spent', f.spent], ['🤝 Lent', f.lent], ['🙇 Paid back by me', f.repaid], ['💳 Paid card bill', f.cardpaid]])),
       f.bills > 0 ? h('div', { class: 'task-sub muted', text: 'Spent includes bills: ' + fmt(f.bills) }) : null,
       line('Total out', fmt(f.out)),
       gap(10),
@@ -97,6 +97,7 @@ window.MoneyWalletUI = (() => {
         line('🤝 Owed to me (receivable)', '+ ' + fmt(p.receivable)),
         line('Total assets', signed(p.assets)),
         line('🙇 I owe (payable)', '− ' + fmt(p.payable)),
+        p.card > 0 ? line('💳 Owed on the card', '− ' + fmt(p.card)) : null,
         line('⚖️ Net worth', signed(p.equity))),
       h('p', { class: 'muted', style: 'margin-top:8px', text: 'Lending or borrowing cash moves money between cash and owed, so your net worth stays the same. Only spending, income and debts on account change it.' }));
   }
@@ -110,6 +111,8 @@ window.MoneyWalletUI = (() => {
       const r = Money.get(e.ref);
       if (r && MoneyPlan.getBill(r.billId)) MoneyBillsUI.openBill(r.billId);
       else if (r) MoneyForm.open({ record: r, onDone: refresh });
+    } else if (e.kind === 'cardpay') {
+      MoneyCardUI.openPay(MoneyCard.getPay(e.ref));
     } else if (e.kind === 'income') {
       const r = MoneyPlan.getIncome(e.ref);
       if (r) MoneyPlanUI.openIncome(r);
@@ -125,7 +128,7 @@ window.MoneyWalletUI = (() => {
         h('span', { class: 'task-sub muted', text: e.sub })),
       h('div', { style: 'text-align:right' },
         h('div', { class: 'money-amt', style: e.delta > 0 ? 'color:var(--ok)' : null, text: e.delta === 0 ? fmt(e.memo || 0) : plus(e.delta) }),
-        h('div', { class: 'task-sub muted', text: e.delta === 0 ? '🧾 On account, no cash moved' : 'Cash ' + signed(e.balance) })));
+        h('div', { class: 'task-sub muted', text: e.delta === 0 ? (e.card ? '💳 On the card, bank unchanged' : '🧾 On account, no cash moved') : 'Cash ' + signed(e.balance) })));
   }
 
   function activityCard(ym) {

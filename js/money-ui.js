@@ -68,6 +68,7 @@ window.MoneyUI = (() => {
 
     root.append(
       UI.pageHeader('Money', 'Small taps, clear picture'),
+      ...MoneyCardUI.headlineParts(),
       UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
       gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyWalletUI.balanceParts(ym), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
 

@@ -66,7 +66,9 @@ window.Money = (() => {
     if (amount > 10000000) return fail('That amount is too large.');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date : Store.todayKey();
     if (date > Store.todayKey()) return fail('That date is in the future.');
-    return { ok: true, data: { amount, cat: String(d.cat || 'other'), date, note: String(d.note || '').trim().slice(0, 80) } };
+    const data = { amount, cat: String(d.cat || 'other'), date, note: String(d.note || '').trim().slice(0, 80) };
+    if (d.acct === 'card' || d.acct === 'bank') data.acct = d.acct;
+    return { ok: true, data };
   }
 
   function add(d) {

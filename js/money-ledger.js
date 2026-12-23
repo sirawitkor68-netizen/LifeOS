@@ -29,10 +29,12 @@ window.MoneyLedger = (() => {
     Money.all().forEach((r) => {
       const c = Money.catOf(r.cat);
       const bill = !!r.billId;
+      const card = r.acct === 'card';
       push({
         kind: bill ? 'bill' : 'expense', ref: r.id, date: r.date, stamp: String(r.createdAt || ''),
-        delta: -(Number(r.amount) || 0), emoji: bill ? '🔁' : c.emoji, title: r.note || c.name,
-        sub: bill ? 'Bill paid  |  ' + c.name : c.name
+        delta: card ? 0 : -(Number(r.amount) || 0), memo: card ? (Number(r.amount) || 0) : 0, card,
+        emoji: bill ? '🔁' : c.emoji, title: r.note || c.name,
+        sub: (bill ? 'Bill paid  |  ' + c.name : c.name) + (card ? '  |  💳 Card' : '')
       });
     });
 
@@ -65,6 +67,13 @@ window.MoneyLedger = (() => {
       });
     });
 
+    MoneyCard.payments().forEach((r) => {
+      push({
+        order: 1, kind: 'cardpay', ref: r.id, date: r.date, stamp: String(r.createdAt || ''),
+        delta: -(Number(r.amount) || 0), emoji: '💳', title: 'Paid card bill', sub: 'Transfer to the card, not spending'
+      });
+    });
+
     out.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.order - b.order || a.stamp.localeCompare(b.stamp));
     let bal = opening();
     out.forEach((e) => { bal = round2(bal + e.delta); e.balance = bal; });
@@ -81,7 +90,8 @@ window.MoneyLedger = (() => {
     const cash = balance();
     const t = MoneyDebts.totals();
     const assets = round2(cash + t.owed);
-    return { cash, receivable: t.owed, payable: t.owe, assets, equity: round2(assets - t.owe) };
+    const card = MoneyCard.owed();
+    return { cash, receivable: t.owed, payable: t.owe, card, assets, equity: round2(assets - t.owe - card) };
   }
 
   /* ---------- one month (cash only: on-account entries add 0) ---------- */
@@ -90,10 +100,10 @@ window.MoneyLedger = (() => {
     const sum = (kinds) => round2(es.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + Math.abs(e.delta), 0));
     const f = {
       income: sum(['income']), borrowed: sum(['borrow']), received: sum(['received']),
-      spent: sum(['expense', 'bill']), bills: sum(['bill']), lent: sum(['lend']), repaid: sum(['repay'])
+      spent: sum(['expense', 'bill']), bills: sum(['bill']), lent: sum(['lend']), repaid: sum(['repay']), cardpaid: sum(['cardpay'])
     };
     f.in = round2(f.income + f.borrowed + f.received);
-    f.out = round2(f.spent + f.lent + f.repaid);
+    f.out = round2(f.spent + f.lent + f.repaid + f.cardpaid);
     f.net = round2(f.in - f.out);
     return f;
   }

@@ -21,6 +21,7 @@ window.MoneyForm = (() => {
       date: r ? r.date : today,
       pick: !!r && r.date !== today && r.date !== yesterday,
       note: r && r.note ? r.note : '',
+      acct: r ? (r.acct === 'card' ? 'card' : 'bank') : (Store.settings().lastMoneyAcct === 'card' ? 'card' : 'bank'),
       noteOpen: !!(r && r.note)
     };
 
@@ -57,6 +58,7 @@ window.MoneyForm = (() => {
         UI.chip('🌅 Yesterday', { active: !st.pick && st.date === yesterday, onClick: () => { st.date = yesterday; st.pick = false; draw(); } }),
         UI.chip('🔎 Pick date', { active: st.pick, onClick: () => { st.pick = true; draw(); } }));
       dynamic.replaceChildren(
+        block('Paid with', h('div', { class: 'btn-group' }, [['bank', '🏦 Bank'], ['card', '💳 Card']].map(([id, label]) => UI.chip(label, { active: st.acct === id, onClick: () => { st.acct = id; draw(); } })))),
         block('What was it for?', catChips),
         block('When?', dateChips, st.pick ? dateInput : null),
         st.noteOpen
@@ -65,10 +67,10 @@ window.MoneyForm = (() => {
     }
 
     function save() {
-      const data = { amount: st.amount, cat: st.cat, date: st.date, note: st.note };
+      const data = { amount: st.amount, cat: st.cat, date: st.date, note: st.note, acct: st.acct };
       const res = r ? Money.update(r.id, data) : Money.add(data);
       if (!res.ok) { UI.toast(res.error, { tone: 'danger' }); return; }
-      Store.saveSettings({ lastMoneyCat: st.cat });
+      Store.saveSettings({ lastMoneyCat: st.cat, lastMoneyAcct: st.acct });
       m.close();
       UI.toast(r ? 'Saved' : '💸 Expense saved', { tone: 'success' });
       if (opts.onDone) opts.onDone();
