@@ -151,35 +151,37 @@ window.TodayUI = (() => {
   }
 
   /* ---------- screen ---------- */
+  function toolsCard(running) {
+    const n = Quests.byStatus('active').length;
+    const kids = [UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow })];
+    if (!running) kids.push(UI.button('▶️ Start focus', { block: true, onClick: () => FocusUI.open({}) }));
+    kids.push(UI.button('⚔️ Active quests (' + n + ')', { block: true, onClick: () => go('#/quests') }));
+    return UI.card({ title: 'Tools', icon: '🧰' }, h('div', { class: 'stack' }, kids));
+  }
+
   function render(root) {
     const date = new Intl.DateTimeFormat('en-GB', {
       timeZone: Store.TIMEZONE, weekday: 'long', day: 'numeric', month: 'long'
     }).format(new Date());
     const run = Focus.run();
-
-    root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
-    root.append(WakeUI.card(), gap());
-    root.append(HabitsUI.card(), gap());
-    root.append(EatUI.todayCard(), gap());
-    root.append(BuddyUI.strip(), gap());
-    const ask = BuddyAsk.card();
-    if (ask) root.append(ask, gap()); if (run) root.append(focusCard(run), gap());
-    if (Days.shouldOfferPlan()) root.append(planCard(), gap());
-
     // After check-in time the evening card goes to the top, until it is done.
     const eveningFirst = Days.checkinDue() && !Days.checkin();
-    if (eveningFirst) root.append(CheckinUI.card(), gap());
+    const add = (node) => { if (node) root.append(node, gap()); };
 
-    const nowBtn = UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow });
-    nowBtn.classList.add('now-btn');
-
-    root.append(mainCard(), gap(), sideCard(), gap());
-    const safe = MoneySafeUI.todayCard();
-    if (safe) root.append(safe, gap());
-    root.append(UI.button('📈 My stats', { block: true, onClick: () => { location.hash = '#/stats'; } }), gap());
-    if (!run) root.append(focusCard(null), gap());
-    root.append(nowBtn, gap(), activeCard());
-    if (!eveningFirst) root.append(gap(), CheckinUI.card());
+    root.append(UI.pageHeader('Today', greeting() + ' | ' + date));
+    add(run ? focusCard(run) : null);
+    add(eveningFirst ? CheckinUI.card() : null);
+    add(WakeUI.card());
+    add(HabitsUI.card());
+    add(EatUI.todayCard());
+    add(BuddyAsk.card());
+    add(Days.shouldOfferPlan() ? planCard() : null);
+    add(mainCard());
+    add(sideCard());
+    add(MoneySafeUI.todayCard());
+    if (!eveningFirst) add(CheckinUI.card());
+    add(toolsCard(!!run));
+    add(BuddyUI.strip());
   }
 
   return { render };
