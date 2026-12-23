@@ -327,7 +327,8 @@ window.MoneyDebtsUI = (() => {
   function render(root) {
     root.append(
       UI.pageHeader('Debts', 'Money between you and other people'), MoneyPlanUI.nav('debts'), gap(),
-      UI.button('➕ Add', { variant: 'primary', block: true, onClick: () => openForm() }), gap());
+      UI.button('➕ Add', { variant: 'primary', block: true, onClick: () => openForm() }), gap(8),
+      UI.button('🧾 Split a bill', { block: true, onClick: () => MoneySplitUI.open() }), gap());
 
     if (!MoneyDebts.all().length) {
       root.append(UI.card({}, UI.emptyState({

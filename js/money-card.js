@@ -24,7 +24,8 @@ window.MoneyCard = (() => {
   }
 
   const spentOnCard = () => round2(Money.all()
-    .filter((r) => r.acct === 'card').reduce((n, r) => n + (Number(r.amount) || 0), 0));
+    .filter((r) => r.acct === 'card').reduce((n, r) => n + (Number(r.amount) || 0), 0)
+    + MoneyDebts.all().filter((d) => d.acct === 'card').reduce((n, d) => n + (Number(d.amount) || 0), 0));
   const payments = () => Store.list(COL).filter((r) => validDay(r.date) && Number(r.amount) > 0);
   const getPay = (id) => payments().find((r) => r.id === id) || null;
   const paidTotal = () => round2(payments().reduce((n, r) => n + Number(r.amount), 0));

@@ -70,6 +70,7 @@ window.MoneyUI = (() => {
       UI.pageHeader('Money', 'Small taps, clear picture'),
       ...MoneyCardUI.headlineParts(),
       UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
+      gap(8), UI.button('🧾 Split a bill', { block: true, onClick: () => MoneySplitUI.open() }),
       gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyWalletUI.balanceParts(ym), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
 
     if (!list.length) {
@@ -87,7 +88,7 @@ window.MoneyUI = (() => {
       gap(8),
       UI.button('📈 Stats for the whole app', { block: true, onClick: () => { location.hash = '#/money/life'; } }),
       h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for money charts.' }),
-      gap(), ...MoneyPotUI.assetsParts());
+      gap(), ...MoneySplitUI.listParts(), ...MoneyPotUI.assetsParts());
   }
 
   /* ---------- categories screen ---------- */

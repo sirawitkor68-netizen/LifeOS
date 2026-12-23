@@ -10,6 +10,7 @@ window.MoneyForm = (() => {
   function open(o) {
     const opts = o || {};
     const r = opts.record || null;
+    if (r && r.splitId && window.MoneySplitUI) { MoneySplitUI.openSplit(r.splitId); return; }
     const today = Store.todayKey();
     const yesterday = Quests.addDays(today, -1);
     const list = Money.cats();
