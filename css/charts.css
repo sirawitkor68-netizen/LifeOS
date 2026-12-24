@@ -111,3 +111,15 @@
 }
 .pie-c1 { font-family: var(--font-ui); font-size: 16px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .pie-c2 { font-size: 16.5px; }
+
+/* Progress Board */
+.pg-svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+.pg-axis { stroke: var(--line); stroke-width: 2; }
+.pg-target { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.pg-target.goal { stroke: var(--ok); }
+.pg-bar { fill: var(--accent); }
+.pg-bar.over { fill: var(--danger); stroke: var(--text); stroke-width: 1.5; }
+.pg-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.pg-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.pg-dot.solid { fill: var(--accent); }
+.pg-hit { fill: transparent; cursor: pointer; }

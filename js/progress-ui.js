@@ -1,0 +1,195 @@
+/* LifeOS progress-ui.js: the Progress Board page. Charts are small hand-made SVGs (no library). */
+window.ProgressUI = (() => {
+  'use strict';
+  const { h } = UI;
+  const P = Progress;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 300, H = 140, PX = 6, PT = 8, PB = 8;
+  let range = 30;
+  window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/progress')) range = 30; });
+
+  const refresh = () => LifeOSApp.refresh();
+  const gap = (px) => h('div', { style: 'height:' + (px || 12) + 'px' });
+  const num = (n) => Number(n).toLocaleString('en-US');
+  const kg = (n) => Number(n).toFixed(1);
+  const sgn = (n, unit) => (Math.abs(n) < 0.05 ? '0.0' : (n > 0 ? '+' : '−') + kg(Math.abs(n))) + ' ' + unit;
+  const dayText = (key) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(key + 'T12:00:00Z'));
+  const note = (text) => h('p', { class: 'muted eat-small', style: 'margin-top:8px', text });
+  const tip = (text) => UI.toast(text, { ms: 3000 });
+
+  function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, String(attrs[k])));
+    return e;
+  }
+  function svg(kids, aria) {
+    const s = el('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'pg-svg', role: 'img', 'aria-label': aria });
+    kids.forEach((k) => { if (k) s.appendChild(k); });
+    return s;
+  }
+  function axis(dates) {
+    const mid = dates[Math.floor((dates.length - 1) / 2)];
+    return h('div', { class: 'axis' }, [dates[0], mid, dates[dates.length - 1]].map((d) => h('span', { text: dayText(d) })));
+  }
+  // Invisible full-height column per day: tap it to see that day.
+  function hits(n, tipFn) {
+    const slot = (W - 2 * PX) / n;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const r = el('rect', { x: PX + i * slot, y: 0, width: slot, height: H, class: 'pg-hit' });
+      r.addEventListener('click', () => tip(tipFn(i)));
+      out.push(r);
+    }
+    return out;
+  }
+
+  /* ---------- bar chart (calories) ---------- */
+  function barChart(values, target, tipFn, aria) {
+    const n = values.length;
+    const max = Math.max(target || 0, ...values.filter((v) => v !== null), 1) * 1.1;
+    const innerH = H - PT - PB;
+    const slot = (W - 2 * PX) / n;
+    const bw = Math.max(2, slot * 0.7);
+    const y = (v) => PT + innerH - (v / max) * innerH;
+    const kids = [el('line', { x1: PX, x2: W - PX, y1: H - PB, y2: H - PB, class: 'pg-axis' })];
+    values.forEach((v, i) => {
+      if (v === null) return;
+      const top = y(v);
+      kids.push(el('rect', {
+        x: PX + i * slot + (slot - bw) / 2, y: top, width: bw, height: Math.max(2, H - PB - top),
+        class: 'pg-bar' + (target > 0 && v > target ? ' over' : '')
+      }));
+    });
+    if (target > 0) kids.push(el('line', { x1: PX, x2: W - PX, y1: y(target), y2: y(target), class: 'pg-target' }));
+    kids.push(...hits(n, tipFn));
+    return svg(kids, aria);
+  }
+
+  /* ---------- line chart (weight, body fat) ----------
+     o: { n, lines: [{ values, connect, dots, line, cls, dotCls }], refs: [{ v, cls }], minPad, tip(i), aria } */
+  function lineChart(o) {
+    const nums = [];
+    o.lines.forEach((l) => l.values.forEach((v) => { if (v !== null) nums.push(v); }));
+    o.refs.forEach((r) => { if (r.v > 0) nums.push(r.v); });
+    let lo = Math.min(...nums);
+    let hi = Math.max(...nums);
+    const pad = Math.max(o.minPad, (hi - lo) * 0.15);
+    lo -= pad; hi += pad;
+    const x = (i) => (o.n > 1 ? PX + (i / (o.n - 1)) * (W - 2 * PX) : W / 2);
+    const y = (v) => PT + ((hi - v) / (hi - lo)) * (H - PT - PB);
+
+    const kids = [el('line', { x1: PX, x2: W - PX, y1: H - PB, y2: H - PB, class: 'pg-axis' })];
+    o.refs.forEach((r) => { if (r.v > 0) kids.push(el('line', { x1: PX, x2: W - PX, y1: y(r.v), y2: y(r.v), class: 'pg-target ' + (r.cls || '') })); });
+    o.lines.forEach((l) => {
+      if (l.line !== false) {
+        let d = '';
+        let pen = false;
+        l.values.forEach((v, i) => {
+          if (v === null) { if (!l.connect) pen = false; return; }
+          d += (pen ? ' L ' : ' M ') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+          pen = true;
+        });
+        if (d) kids.push(el('path', { d: d.trim(), class: 'pg-line ' + (l.cls || '') }));
+      }
+      if (l.dots) {
+        l.values.forEach((v, i) => {
+          if (v !== null) kids.push(el('circle', { cx: x(i).toFixed(1), cy: y(v).toFixed(1), r: 3.5, class: 'pg-dot ' + (l.dotCls || '') }));
+        });
+      }
+    });
+    kids.push(...hits(o.n, o.tip));
+    return svg(kids, o.aria);
+  }
+
+  /* ---------- cards ---------- */
+  function caloriesCard() {
+    const c = P.calories(range);
+    if (!c.logged) {
+      return UI.card({ title: 'Calories', icon: '🍚' },
+        h('p', { class: 'muted', text: 'No food logged in this time yet. Log it from the Eat tab and the bars appear here.' }));
+    }
+    const tipFn = (i) => dayText(c.dates[i]) + ': ' + (c.values[i] === null ? 'nothing logged' : num(c.values[i]) + ' kcal'
+      + (c.target > 0 && c.values[i] > c.target ? ' (over by ' + num(c.values[i] - c.target) + ')' : ''));
+    const summary = c.counted
+      ? 'Average ' + num(c.avg) + ' kcal over ' + c.counted + (c.counted === 1 ? ' logged day.' : ' logged days.')
+        + (c.target > 0 ? ' ' + c.under + ' of ' + c.counted + ' at or under your ' + num(c.target) + ' target.' : ' Set a target in Eat to compare.')
+      : 'Today is still going. The average starts once a day is finished.';
+    return UI.card({ title: 'Calories', icon: '🍚' },
+      h('p', { class: 'eat-line', text: summary }),
+      barChart(c.values, c.target, tipFn, 'Calories per day'),
+      axis(c.dates),
+      note('Tap a day to see it. ' + (c.target > 0 ? 'The dashed line is your target; days over it are red. ' : '')
+        + 'Days with nothing logged are left blank, not counted as zero. Today is not in the average until it is over.'));
+  }
+
+  function weightCard() {
+    const w = P.weight(range);
+    const logBtn = h('div', { class: 'eat-quick' }, UI.button('⚖️ Log weight', { onClick: () => BodyUI.openForm(null) }));
+    if (!w.weighIns) {
+      return UI.card({ title: 'Weight', icon: '⚖️' },
+        h('p', { class: 'muted', text: w.latest
+          ? 'No weigh-ins in this time. Your last one was ' + kg(w.latest.weight) + ' kg on ' + dayText(w.latest.date) + '.'
+          : 'No weigh-ins yet. A week of them makes a useful trend.' }),
+        logBtn);
+    }
+    const tipFn = (i) => dayText(w.dates[i]) + ': ' + (w.raw[i] === null ? 'no weigh-in' : 'weighed ' + kg(w.raw[i]) + ' kg')
+      + (w.avg[i] === null ? '' : ', 7-day average ' + kg(w.avg[i]) + ' kg');
+    return UI.card({ title: 'Weight', icon: '⚖️' },
+      w.last !== null ? h('p', { class: 'body-big' }, kg(w.last), h('span', { class: 'eat-unit', text: ' kg, 7-day average' })) : null,
+      w.change !== null ? h('p', { class: 'eat-line', text: 'Over this time: ' + sgn(w.change, 'kg') + ' (' + w.weighIns + ' weigh-ins)' })
+        : h('p', { class: 'muted eat-line', text: 'Add a couple more weigh-ins to see a change.' }),
+      lineChart({
+        n: w.dates.length, minPad: 0.5, aria: 'Weight', tip: tipFn,
+        refs: [{ v: w.goal, cls: 'goal' }],
+        lines: [{ values: w.avg, connect: false }, { values: w.raw, line: false, dots: true }]
+      }),
+      axis(w.dates),
+      note('The line is the 7-day average. Dots are single weigh-ins. Weight bounces 1 to 2 kg a day from water alone, so watch the line.'
+        + (w.goal > 0 ? ' The dashed line is the goal weight from your fat-loss plan (about ' + kg(w.goal) + ' kg).' : '')),
+      logBtn);
+  }
+
+  function fatCard() {
+    const f = P.bodyFat(range);
+    if (!f) {
+      return UI.card({ title: 'Body fat %', icon: '📉' },
+        h('p', { class: 'muted', text: 'No body fat readings yet. Add one when you log your weight. It is optional.' }));
+    }
+    const label = f.method ? ' (' + Body.methodLabel(f.method) + ')' : '';
+    if (!f.count) {
+      return UI.card({ title: 'Body fat %', icon: '📉' },
+        h('p', { class: 'muted', text: 'No readings in this time. Your last' + label + ' was ' + kg(f.latest.fat) + '% on ' + dayText(f.latest.date) + '.' }));
+    }
+    const tipFn = (i) => dayText(f.dates[i]) + ': ' + (f.values[i] === null ? 'no reading' : kg(f.values[i]) + '%' + label);
+    return UI.card({ title: 'Body fat %', icon: '📉' },
+      h('p', { class: 'body-big' }, kg(f.last), h('span', { class: 'eat-unit', text: '%' + label + ', latest in this time' })),
+      f.change !== null ? h('p', { class: 'eat-line', text: 'Over this time: ' + sgn(f.change, 'points') + ' (' + f.count + ' readings)' })
+        : h('p', { class: 'muted eat-line', text: 'One reading so far. Two or more show a change.' }),
+      lineChart({
+        n: f.dates.length, minPad: 0.5, aria: 'Body fat percent', tip: tipFn,
+        refs: [{ v: f.goal, cls: 'goal' }],
+        lines: [{ values: f.values, connect: true, dots: true, dotCls: 'solid' }]
+      }),
+      axis(f.dates),
+      note('Only readings with the same method as your latest are shown'
+        + (f.hidden > 0 ? ' (' + f.hidden + (f.hidden === 1 ? ' reading from another method is hidden)' : ' readings from other methods are hidden)') : '')
+        + '. Body fat can be off by several points, so the trend matters more than any one number.'
+        + (f.goal > 0 ? ' The dashed line is your plan goal (' + kg(f.goal) + '%).' : '')));
+  }
+
+  /* ---------- screen ---------- */
+  function render(root) {
+    root.append(
+      QX.backLink('#/more', '‹ More'),
+      UI.pageHeader('Progress', 'Trends, not single days'),
+      h('div', { class: 'btn-group' }, P.RANGES.map((r) => UI.chip(r.label, {
+        active: range === r.id, onClick: () => { range = r.id; refresh(); }
+      }))),
+      gap(),
+      caloriesCard(), gap(), weightCard(), gap(), fatCard(), gap(),
+      h('p', { class: 'muted eat-small', text: 'Habits, wake-up and money charts come in the next step.' }));
+  }
+
+  return { render };
+})();

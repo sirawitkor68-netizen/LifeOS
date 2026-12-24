@@ -18,6 +18,7 @@
 
     root.append(
       UI.pageHeader('More', 'Everything else'),
+      UI.button('📊 Progress', { variant: 'primary', block: true, onClick: () => { location.hash = '#/progress'; } }),
       UI.button('📈 My stats', { block: true, onClick: () => { location.hash = '#/stats'; } }),
       UI.card({},
         h('div', { class: 'list' },
@@ -57,7 +58,8 @@
     eat:      { tab: 'eat',    sec: 'health', fab: true,  render: (root, p) => window.EatUI.render(root, p) },
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
     look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) },
-    stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) }
+    stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) },
+    progress: { tab: 'more',   sec: 'health', fab: false, render: (root) => window.ProgressUI.render(root) }
   };
 
   function parseHash() {
