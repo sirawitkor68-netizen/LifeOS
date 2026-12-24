@@ -98,7 +98,8 @@ window.MoneyPlan = (() => {
   }
 
   /* ---------- bills ---------- */
-  const activeBills = () => Store.list(BILLS).filter((b) => b && b.title && b.active !== false)
+  const activeBills = () => [];   // bills and subscriptions were removed from the app; old records stay in storage, unused
+  const oldActiveBills = () => Store.list(BILLS).filter((b) => b && b.title && b.active !== false)
     .sort((a, b) => (a.day - b.day) || String(a.title).localeCompare(String(b.title)));
   const getBill = (id) => Store.get(BILLS, id);
 

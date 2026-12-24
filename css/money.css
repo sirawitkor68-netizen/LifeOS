@@ -54,3 +54,7 @@
 .ledger-main { flex: 1; min-width: 0; }
 .ledger-title { font-family: var(--font-ui); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .ledger-amt { flex: none; text-align: right; }
+
+/* Money home layout */
+.money-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.money-actions .btn { width: 100%; min-height: 56px; }

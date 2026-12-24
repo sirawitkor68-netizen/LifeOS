@@ -1,8 +1,10 @@
-/* LifeOS money-card.js: one credit card, and the "can still spend" number. No screens here.
-   Card owed = starting owed + expenses paid with the card - card payments.
+/* LifeOS money-card.js: one credit card that resets every month. No screens here.
+   Card used this month = what I typed at setup (owed0, only for the month it was typed)
+   + expenses paid with the card this month + friends' shares of card bills this month - card payments this month.
+   Card left = limit - used. On the 1st the card starts again from 0; older months stay in history.
    Expenses carry acct: 'card' or 'bank' (no acct means bank).
-   Card payments live in collection "cardpay" { date, amount }. Setting "moneyCard": { limit, owed0, set }.
-   Paying the card is a transfer: bank goes down, card owed goes down, spending does not change. */
+   Old card payments live in collection "cardpay" { date, amount } and still move bank cash.
+   Setting "moneyCard": { limit, owed0, owed0Month, set }. */
 window.MoneyCard = (() => {
   'use strict';
 
@@ -12,6 +14,9 @@ window.MoneyCard = (() => {
   const round2 = (n) => Math.round(n * 100) / 100;
   const fail = (error) => ({ ok: false, error });
   const validDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+  const month = () => Money.thisMonth();
+  const inMonth = (r) => String(r.date || '').startsWith(month());
+  const sum = (list) => round2(list.reduce((n, r) => n + (Number(r.amount) || 0), 0));
 
   function config() {
     const s = Store.settings().moneyCard;
@@ -19,28 +24,32 @@ window.MoneyCard = (() => {
     return {
       set: !!c.set,
       limit: Number(c.limit) > 0 ? Number(c.limit) : DEFAULT_LIMIT,
-      owed0: Number(c.owed0) > 0 ? Number(c.owed0) : 0
+      owed0: c.owed0Month === month() && Number(c.owed0) > 0 ? Number(c.owed0) : 0
     };
   }
 
-  const spentOnCard = () => round2(Money.all()
-    .filter((r) => r.acct === 'card').reduce((n, r) => n + (Number(r.amount) || 0), 0)
-    + MoneyDebts.all().filter((d) => d.acct === 'card').reduce((n, d) => n + (Number(d.amount) || 0), 0));
+  const spentOnCard = () => round2(
+    sum(Money.all().filter((r) => r.acct === 'card' && inMonth(r)))
+    + sum(MoneyDebts.all().filter((d) => d.acct === 'card' && inMonth(d))));
   const payments = () => Store.list(COL).filter((r) => validDay(r.date) && Number(r.amount) > 0);
   const getPay = (id) => payments().find((r) => r.id === id) || null;
-  const paidTotal = () => round2(payments().reduce((n, r) => n + Number(r.amount), 0));
-  const owed = () => round2(config().owed0 + spentOnCard() - paidTotal());
+  const paidThisMonth = () => sum(payments().filter(inMonth));
+  const owed = () => Math.max(0, round2(config().owed0 + spentOnCard() - paidThisMonth()));
 
-  // Everything the headline needs.
+  // Everything the Money screen needs.
   function position() {
     const c = config();
     const o = owed();
     const bank = MoneyLedger.balance();
     const left = round2(c.limit - o);
-    return { set: c.set, limit: c.limit, owed: o, left, over: left < 0, bank, spendable: round2(bank + Math.max(0, left)) };
+    return {
+      set: c.set, limit: c.limit, owed: o, left, over: left < 0, ratio: c.limit > 0 ? o / c.limit : 0,
+      bank, spendable: round2(bank + Math.max(0, left))
+    };
   }
 
   // o: { bankNow, limit, owedNow }. bankNow and owedNow may be null (leave as they are).
+  // owedNow = what the card has used so far THIS month.
   function setup(o) {
     const limit = round2(Number(o.limit));
     if (!Number.isFinite(limit) || limit <= 0 || limit > 10000000) return fail('Enter a card limit above 0.');
@@ -48,9 +57,9 @@ window.MoneyCard = (() => {
     let owed0 = config().owed0;
     if (o.owedNow !== null && o.owedNow !== undefined) {
       const n = round2(Number(o.owedNow));
-      if (!Number.isFinite(n) || n < 0 || n > 100000000) return fail('Enter what the card owes now (0 or more).');
-      owed0 = round2(n - (spentOnCard() - paidTotal()));
-      if (owed0 < 0) return fail('The card entries you already added come to more than that. Edit or delete some, or type a higher number.');
+      if (!Number.isFinite(n) || n < 0 || n > 100000000) return fail('Enter what the card has used this month (0 or more).');
+      owed0 = round2(n - (spentOnCard() - paidThisMonth()));
+      if (owed0 < 0) return fail('The card entries you already added this month come to more than that. Edit or delete some, or type a higher number.');
     }
 
     let opening = null;
@@ -61,20 +70,17 @@ window.MoneyCard = (() => {
       if (opening < 0) return fail('Your entries already come to more than that. Check them in Wallet, or type a higher number.');
     }
 
-    if (!Store.saveSettings({ moneyCard: { limit, owed0, set: true } })) return fail(SAVE_ERROR);
+    if (!Store.saveSettings({ moneyCard: { limit, owed0, owed0Month: month(), set: true } })) return fail(SAVE_ERROR);
     if (opening !== null) return MoneyLedger.setOpening(opening);
     return { ok: true };
   }
 
-  /* ---------- paying the card from the bank ---------- */
+  /* ---------- old card payments (the button is gone, but old ones can still be edited or deleted) ---------- */
   function cleanPay(f, editId) {
     const amount = round2(Number(f.amount));
     if (!Number.isFinite(amount) || amount <= 0) return fail('Enter an amount above 0.');
     const date = validDay(f.date) ? f.date : Store.todayKey();
     if (date > Store.todayKey()) return fail('That date is in the future.');
-    const old = editId ? getPay(editId) : null;
-    const most = round2(owed() + (old ? Number(old.amount) : 0));
-    if (amount > most) return fail('The card only owes ' + Money.fmt(most) + '.');
     return { ok: true, data: { date, amount } };
   }
   function addPay(f) {

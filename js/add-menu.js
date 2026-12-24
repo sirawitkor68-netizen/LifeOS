@@ -35,7 +35,8 @@ window.AddMenu = (() => {
       item('✅ Add a task', () => TasksUI.openAdd()),
       item('🍚 Log food', openFood),
       item('⚖️ Log weight', () => BodyUI.openForm(null)),
-      item('💰 Money', () => go('#/money'))
+      item('💸 Add expense', () => MoneyForm.open({ onDone: () => LifeOSApp.refresh() })),
+      item('🧾 Split a bill', () => MoneySplitUI.open())
     ];
     if (!Wake.forDate(Wake.today())) kids.unshift(item("☀️ I'm up", () => WakeUI.imUp()));
     m = UI.modal({

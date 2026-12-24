@@ -27,7 +27,7 @@ window.MoneyCardUI = (() => {
         h('p', { class: 'muted', text: 'Type what is true right now. From here on, every expense you add updates these numbers, so you never enter anything twice.' }),
         field('🏦 Bank balance now (baht)', bank),
         field('💳 Card limit (baht)', limit),
-        field('💳 Owed on the card now (baht)', owed)),
+        field('💳 Used on the card so far this month (baht)', owed)),
       actions: [
         UI.button('Cancel', { onClick: () => m.close() }),
         UI.button('Save', {
@@ -82,21 +82,22 @@ window.MoneyCardUI = (() => {
   }
 
   /* ---------- the headline card ---------- */
+  const tile = (text, label) => h('div', { class: 'stat' }, h('div', { class: 'stat-n sm', text }), h('div', { class: 'muted', text: label }));
+
   function headlineParts() {
     const p = MoneyCard.position();
     const needsSetup = !p.set || !MoneyLedger.hasOpening();
-    const buttons = [];
-    if (p.owed > 0) buttons.push(UI.button('💳 Pay card from bank', { variant: 'primary', onClick: () => openPay(null) }));
-    buttons.push(UI.button(needsSetup ? '⚙️ Set up accounts' : '⚙️ Change accounts', { onClick: openSetup }));
-
+    const state = p.ratio >= 0.9 ? ' eat-over' : p.ratio >= 0.75 ? ' eat-close' : '';
     const card = UI.card({ title: 'Can still spend', icon: '💰', class: 'main-card' },
       h('p', { class: 'money-total', text: signed(p.spendable) }),
-      h('p', { class: 'muted', text: '🏦 Bank ' + signed(p.bank) + '  |  💳 Card left ' + fmt(Math.max(0, p.left)) + ' of ' + fmt(p.limit) }),
-      h('p', { class: 'task-sub muted', text: '💳 Owed on the card: ' + fmt(p.owed) + ' (borrowed money, paid from the bank later)' }),
-      p.over ? h('p', { class: 'muted', text: '💳 You are ' + fmt(-p.left) + ' over the card limit.' }) : null,
+      h('div', { class: 'stat-row' }, tile(signed(p.bank), '🏦 Bank'), tile(fmt(Math.max(0, p.left)), '💳 Card left')),
+      h('div', { class: 'eat-bar' + state }, UI.progressBar(Math.min(1, p.ratio))),
+      h('p', { class: 'task-sub muted', text: '💳 Used this month: ' + fmt(p.owed) + ' of ' + fmt(p.limit) + '. The card starts again on the 1st.' }),
+      p.over ? h('p', { class: 'eat-red', text: '💳 Over the card limit by ' + fmt(-p.left) }) : null,
+      !p.over && p.ratio >= 0.9 ? h('p', { class: 'eat-red', text: '💳 Card almost full: ' + fmt(Math.max(0, p.left)) + ' left this month' }) : null,
       needsSetup ? h('p', { class: 'muted', text: 'Set up your accounts so these numbers match your real bank and card.' }) : null,
       gap(10),
-      h('div', { class: 'btn-group' }, buttons));
+      UI.button(needsSetup ? '⚙️ Set up accounts' : '⚙️ Change accounts', { onClick: openSetup }));
     return [card, gap()];
   }
 

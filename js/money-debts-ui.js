@@ -321,7 +321,8 @@ window.MoneyDebtsUI = (() => {
       h('div', { style: 'text-align:right' },
         h('div', { class: 'money-amt', text: p.net === 0 ? '⚖️ Even' : fmt(Math.abs(p.net)) }),
         h('div', { class: 'task-sub muted', text: p.net > 0 ? 'owes you' : p.net < 0 ? 'you owe' : '' }),
-        dueBadge({ due: p.nextDue })));
+        dueBadge({ due: p.nextDue }),
+        p.owed > 0 ? h('button', { type: 'button', class: 'btn btn-sm', onClick: () => MoneyHome.paidInFull(p) }, '✅ Paid in full') : null));
   }
 
   function render(root) {

@@ -62,33 +62,49 @@ window.MoneyUI = (() => {
   }
 
   /* ---------- Money screen ---------- */
+  let showDays = false;
+  let showAssets = false;
+
   function renderMain(root) {
     ym = MoneyPlan.view();
     const list = Money.inMonth(ym);
+    const safe = ym === Money.thisMonth() && MoneySafe.calc().hasIncome ? MoneySafeUI.cardParts(ym) : [];
 
     root.append(
       UI.pageHeader('Money', 'Small taps, clear picture'),
       ...MoneyCardUI.headlineParts(),
-      UI.button('➕ Add expense', { variant: 'primary', block: true, onClick: openAdd }),
-      gap(8), UI.button('🧾 Split a bill', { block: true, onClick: () => MoneySplitUI.open() }),
-      gap(), MoneyPlanUI.nav('spending'), gap(), monthNav(), gap(), ...MoneyWalletUI.balanceParts(ym), ...MoneySafeUI.cardParts(ym), ...MoneyPlanUI.glanceParts(ym));
+      ...MoneyHome.actionsParts(openAdd),
+      ...MoneyHome.attentionParts(),
+      MoneyPlanUI.nav('spending'), gap(), ...safe, monthNav(), gap());
 
     if (!list.length) {
       root.append(UI.card({}, UI.emptyState({
         mark: '💸', title: 'Nothing spent in ' + Money.monthLabel(ym),
         message: 'Add an expense in 3 taps.',
         actionLabel: '➕ Add expense', onAction: openAdd
-      })));
+      })), gap());
     } else {
-      root.append(summaryCard(list), gap(), categoryCard(list), gap(), daysCard(list));
+      root.append(summaryCard(list), gap(), categoryCard(list), gap());
+      if (showDays) {
+        root.append(daysCard(list), gap(8), UI.button('🔼 Hide day by day', { block: true, onClick: () => { showDays = false; refresh(); } }));
+      } else {
+        root.append(UI.button('📅 Show day by day (' + Money.byDay(list).length + ' days)', { block: true, onClick: () => { showDays = true; refresh(); } }));
+      }
+      root.append(gap());
     }
 
-    root.append(gap(),
-      UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
-      gap(8),
-      UI.button('📈 Stats for the whole app', { block: true, onClick: () => { location.hash = '#/money/life'; } }),
-      h('p', { class: 'muted', style: 'margin-top:12px', text: 'Tip: tap 📊 Stats for money charts.' }),
-      gap(), ...MoneySplitUI.listParts(), ...MoneyPotUI.assetsParts());
+    root.append(...MoneySplitUI.listParts(),
+      h('div', { class: 'money-actions' },
+        UI.button('🏷️ My categories', { block: true, onClick: () => { location.hash = '#/money/categories'; } }),
+        UI.button('📈 Whole-app stats', { block: true, onClick: () => { location.hash = '#/money/life'; } })),
+      gap());
+
+    if (showAssets) {
+      root.append(...MoneyPotUI.assetsParts(), UI.button('🔼 Hide assets', { block: true, onClick: () => { showAssets = false; refresh(); } }));
+    } else {
+      const total = Math.round((MoneyLedger.balance() + MoneyPot.value()) * 100) / 100;
+      root.append(UI.button('📈 My assets: ' + Money.fmt(total) + '  (tap to open)', { block: true, onClick: () => { showAssets = true; refresh(); } }));
+    }
   }
 
   /* ---------- categories screen ---------- */
@@ -148,7 +164,7 @@ window.MoneyUI = (() => {
     if (sub === 'categories') renderCats(root);
     else if (sub === 'income') MoneyPlanUI.renderIncome(root);
     else if (sub === 'budgets') MoneyPlanUI.renderBudgets(root);
-    else if (sub === 'bills') MoneyBillsUI.render(root);
+    else if (sub === 'bills') renderMain(root);
     else if (sub === 'stats') MoneyStatsUI.render(root);
     else if (sub === 'debts') MoneyDebtsUI.render(root);
     else if (sub === 'life') LifeStatsUI.render(root);
