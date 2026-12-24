@@ -45,9 +45,9 @@ window.ProgressUI = (() => {
   }
 
   /* ---------- bar chart (calories) ---------- */
-  function barChart(values, target, tipFn, aria) {
+  function barChart(values, target, tipFn, aria, fixedMax) {
     const n = values.length;
-    const max = Math.max(target || 0, ...values.filter((v) => v !== null), 1) * 1.1;
+    const max = fixedMax || Math.max(target || 0, ...values.filter((v) => v !== null), 1) * 1.1;
     const innerH = H - PT - PB;
     const slot = (W - 2 * PX) / n;
     const bw = Math.max(2, slot * 0.7);
@@ -178,6 +178,78 @@ window.ProgressUI = (() => {
         + (f.goal > 0 ? ' The dashed line is your plan goal (' + kg(f.goal) + '%).' : '')));
   }
 
+  /* ---------- habits, wake-up, money ---------- */
+  function habitsCard() {
+    const p = P.habits(range);
+    if (!p.tickedDays) {
+      return UI.card({ title: 'Habits', icon: '💪' },
+        h('p', { class: 'muted', text: 'No habits ticked in this time yet. Tick them on Today and the bars appear here.' }));
+    }
+    const tipFn = (i) => dayText(p.dates[i]) + ': ' + (p.values[i] === null ? 'nothing ticked'
+      : p.ticks[i] + ' of ' + p.total + ' habits (' + p.values[i] + '%)');
+    const lines = [
+      'Ticked at least one habit on ' + p.tickedDays + ' of ' + p.dates.length + ' days.'
+        + (p.counted ? ' Average ' + p.avg + '% of your habits on the days you ticked something.' : ' Today is still going.'),
+      p.perfect > 0 ? 'All ' + p.total + ' habits on ' + p.perfect + (p.perfect === 1 ? ' day.' : ' days.') : ''
+    ].filter(Boolean).join(' ');
+    return UI.card({ title: 'Habits', icon: '💪' },
+      h('p', { class: 'eat-line', text: lines }),
+      barChart(p.values, 0, tipFn, 'Habits done per day', 100),
+      axis(p.dates),
+      h('div', { style: 'margin-top:12px' }, p.rows.map((r) => h('div', { class: 'cat-row' },
+        h('div', { class: 'cat-head' }, h('span', { text: r.habit.emoji + ' ' + r.habit.label }), h('span', { text: r.count + ' of ' + p.dates.length + ' days' })),
+        UI.progressBar(p.dates.length ? r.count / p.dates.length : 0)))),
+      note('Tap a day to see it. Days with nothing ticked are left blank, not counted as 0%. Today is not in the average until it is over.'));
+  }
+
+  function wakeCard() {
+    const w = P.wake(range);
+    if (!w.count) {
+      return UI.card({ title: 'Wake-up', icon: '☀️' },
+        h('p', { class: 'muted', text: 'No wake-up times logged in this time yet. Tap I am up on Today and the dots appear here.' }));
+    }
+    const plotted = w.mins.map((m) => (m === null ? null : 1440 - m));
+    const hitVals = plotted.map((v, i) => (w.hits[i] === true ? v : null));
+    const missVals = plotted.map((v, i) => (w.hits[i] === false ? v : null));
+    const tipFn = (i) => dayText(w.dates[i]) + ': ' + (w.mins[i] === null ? 'no time logged'
+      : 'up at ' + Wake.fromMin(w.mins[i]) + (w.hits[i] ? ' (on target)' : ' (after the target)'));
+    return UI.card({ title: 'Wake-up', icon: '☀️' },
+      h('p', { class: 'eat-line', text: 'Average wake-up ' + Wake.fromMin(w.avg) + ' over ' + w.count + (w.count === 1 ? ' logged day' : ' logged days')
+        + '. Earliest ' + Wake.fromMin(w.earliest) + '. ' + w.hitCount + ' of ' + w.count + ' at or before the target that day.' }),
+      lineChart({
+        n: w.dates.length, minPad: 15, aria: 'Wake-up time', tip: tipFn,
+        refs: [{ v: 1440 - w.target }, { v: 1440 - w.goal, cls: 'goal' }],
+        lines: [{ values: plotted, connect: false }, { values: hitVals, line: false, dots: true, dotCls: 'solid' }, { values: missVals, line: false, dots: true }]
+      }),
+      axis(w.dates),
+      note('Higher on the chart means earlier. A solid dot is at or before that day target, a hollow dot is after it. Grey dashed line: your target now (' + Wake.fromMin(w.target)
+        + '). Green dashed line: your goal (' + Wake.fromMin(w.goal) + '). Days with no time are left blank.'));
+  }
+
+  function moneyCard() {
+    const m = P.money(range);
+    const open = h('div', { class: 'eat-quick' }, UI.button('💰 Open Money', { onClick: () => { location.hash = '#/money'; } }));
+    if (!m.count) {
+      return UI.card({ title: 'Money', icon: '💰' }, h('p', { class: 'muted', text: 'No spending logged in this time yet.' }), open);
+    }
+    const tipFn = (i) => {
+      const b = m.buckets[i];
+      const when = m.weekly ? dayText(b.from) + ' to ' + dayText(b.to) : dayText(b.to);
+      return when + ': ' + (m.values[i] === null ? 'nothing logged' : Money.fmt(m.values[i]));
+    };
+    return UI.card({ title: 'Money', icon: '💰' },
+      h('p', { class: 'body-big' }, Money.fmt(m.total), h('span', { class: 'eat-unit', text: ' spent' })),
+      h('p', { class: 'eat-line', text: 'About ' + Money.fmt(m.avgDay) + ' a day over ' + m.span + (m.span === 1 ? ' day' : ' days')
+        + (m.income > 0 ? '. Income in this time: ' + Money.fmt(m.income) + '.' : '.') }),
+      barChart(m.values, 0, tipFn, m.weekly ? 'Spending per week' : 'Spending per day'),
+      axis(m.buckets.map((b) => b.from)),
+      h('div', { style: 'margin-top:12px' }, m.cats.map((e) => h('div', { class: 'cat-row' },
+        h('div', { class: 'cat-head' }, h('span', { text: e.cat.emoji + ' ' + e.cat.name }), h('span', { text: Money.fmt(e.total) })),
+        UI.progressBar(m.total ? e.total / m.total : 0)))),
+      note((m.weekly ? 'Each bar is one week. ' : 'Tap a day to see it. ') + 'Counts what you spent from your bank or card, and your own share of split bills. Transfers and what friends owe you are not included. Days with nothing logged are left blank.'),
+      open);
+  }
+
   /* ---------- screen ---------- */
   function render(root) {
     root.append(
@@ -188,7 +260,7 @@ window.ProgressUI = (() => {
       }))),
       gap(),
       caloriesCard(), gap(), weightCard(), gap(), fatCard(), gap(),
-      h('p', { class: 'muted eat-small', text: 'Habits, wake-up and money charts come in the next step.' }));
+      habitsCard(), gap(), wakeCard(), gap(), moneyCard());
   }
 
   return { render };

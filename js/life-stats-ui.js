@@ -163,7 +163,7 @@ window.LifeStatsUI = (() => {
     root.append(
       UI.button('‹ Back', { onClick: () => { if (history.length > 1) history.back(); else location.hash = '#/more'; } }),
       UI.pageHeader('My stats', 'Your progress in pictures'),
-      UI.button('📊 Progress Board: calories, weight, body fat', { block: true, onClick: () => { location.hash = '#/progress'; } }), gap(8),
+      UI.button('📊 Progress Board: food, body, habits, wake-up, money', { block: true, onClick: () => { location.hash = '#/progress'; } }), gap(8),
       h('div', { class: 'btn-group' }, S.PERIODS.map((p) => UI.chip(p.label, {
         active: pid === p.id, onClick: () => { pid = p.id; refresh(); }
       }))),

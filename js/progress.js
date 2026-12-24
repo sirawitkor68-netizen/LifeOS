@@ -100,5 +100,76 @@ window.Progress = (() => {
     };
   }
 
-  return { RANGES, calories, weight, bodyFat };
+  /* ---------- habits ---------- */
+  function habits(n) {
+    const ds = days(n);
+    const total = Habits.LIST.length;
+    const known = new Set(Habits.LIST.map((x) => x.id));
+    const recs = new Map();
+    Store.list('habits').forEach((r) => {
+      if (!isDay(r.date) || recs.has(r.date)) return;
+      const ids = Array.isArray(r.done) ? r.done.filter((x) => known.has(x)) : [];
+      if (ids.length) recs.set(r.date, ids);
+    });
+    const ticks = ds.map((d) => (recs.has(d) ? recs.get(d).length : 0));
+    const values = ds.map((d, i) => (recs.has(d) ? Math.round((ticks[i] / total) * 100) : null));
+    const today = Store.todayKey();
+    const finished = ds.filter((d) => d !== today && recs.has(d));
+    return {
+      dates: ds, values, ticks, total,
+      tickedDays: ds.filter((d) => recs.has(d)).length,
+      counted: finished.length,
+      avg: finished.length ? Math.round(mean(finished.map((d) => (recs.get(d).length / total) * 100))) : 0,
+      perfect: ds.filter((d) => recs.has(d) && recs.get(d).length === total).length,
+      rows: Habits.LIST.map((habit) => ({ habit, count: ds.filter((d) => recs.has(d) && recs.get(d).includes(habit.id)).length }))
+    };
+  }
+
+  /* ---------- wake-up ---------- */
+  function wake(n) {
+    const ds = days(n);
+    const recs = new Map();
+    Store.list('wake').forEach((r) => { if (isDay(r.date) && Wake.validTime(r.time) && !recs.has(r.date)) recs.set(r.date, r); });
+    const mins = ds.map((d) => (recs.has(d) ? Wake.toMin(recs.get(d).time) : null));
+    const hits = ds.map((d) => (recs.has(d) ? Wake.isHit(recs.get(d)) : null));
+    const pts = mins.filter((m) => m !== null);
+    const c = Wake.config();
+    return {
+      dates: ds, mins, hits, count: pts.length,
+      avg: pts.length ? Math.round(mean(pts)) : 0,
+      earliest: pts.length ? Math.min(...pts) : 0,
+      hitCount: hits.filter((x) => x === true).length,
+      target: Wake.toMin(c.target), goal: Wake.toMin(c.goal)
+    };
+  }
+
+  /* ---------- money (per day, or per week for 90 days) ---------- */
+  function money(n) {
+    const weekly = n > 31;
+    const nb = weekly ? 13 : n;
+    const t = Store.todayKey();
+    const buckets = [];
+    for (let i = nb - 1; i >= 0; i--) {
+      const to = Quests.addDays(t, -i * (weekly ? 7 : 1));
+      buckets.push({ from: weekly ? Quests.addDays(to, -6) : to, to });
+    }
+    const from = buckets[0].from;
+    const exps = Money.all().filter((r) => isDay(r.date) && r.date >= from && r.date <= t);
+    const values = buckets.map((b) => {
+      const xs = exps.filter((r) => r.date >= b.from && r.date <= b.to);
+      return xs.length ? Money.sum(xs) : null;
+    });
+    const firsts = Money.all().map((r) => r.date).filter(isDay).sort();
+    const start = firsts.length && firsts[0] > from ? firsts[0] : from;
+    const span = Math.round((Date.parse(t + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
+    const total = Money.sum(exps);
+    return {
+      weekly, buckets, values, total, count: exps.length, span,
+      avgDay: exps.length ? Math.round(total / Math.max(1, span)) : 0,
+      income: Money.sum(MoneyPlan.incomes().filter((r) => isDay(r.date) && r.date >= from && r.date <= t)),
+      cats: Money.byCategory(exps).slice(0, 3)
+    };
+  }
+
+  return { RANGES, calories, weight, bodyFat, habits, wake, money };
 })();
