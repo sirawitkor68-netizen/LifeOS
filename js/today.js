@@ -156,6 +156,7 @@ window.TodayUI = (() => {
     const kids = [UI.button('🤔 What now?', { variant: 'primary', block: true, onClick: whatNow })];
     if (!running) kids.push(UI.button('▶️ Start focus', { block: true, onClick: () => FocusUI.open({}) }));
     kids.push(UI.button('⚔️ Active quests (' + n + ')', { block: true, onClick: () => go('#/quests') }));
+    kids.push(UI.button('📋 My day at a glance', { block: true, onClick: () => DayBrief.openToday() }));
     return UI.card({ title: 'Tools', icon: '🧰' }, h('div', { class: 'stack' }, kids));
   }
 

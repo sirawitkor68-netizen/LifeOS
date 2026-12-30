@@ -138,6 +138,7 @@ window.CheckinUI = (() => {
 
   /* ---------- finishing ---------- */
   function finish() {
+    const wasDone = !!Days.checkin();
     const tom = tomPick();
     const res = Days.saveCheckin({
       mood: st.mood || null, energy: st.energy || null,
@@ -150,6 +151,7 @@ window.CheckinUI = (() => {
     if (st.bedtime) Store.saveSettings({ lastBedtime: st.bedtime });
     if (tom && !res.tomorrowOk) UI.toast('Check-in saved, but tomorrow\'s Main Quest was not.', { tone: 'danger', ms: 5000 });
     UI.celebrate('Day wrapped up');
+    if (!wasDone) setTimeout(() => DayBrief.openTomorrow(), 700);
     leave();
   }
 

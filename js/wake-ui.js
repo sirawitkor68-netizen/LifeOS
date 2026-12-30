@@ -7,7 +7,9 @@ window.WakeUI = (() => {
   const fail = () => UI.toast('Could not save. Check Settings for storage problems.', { tone: 'danger' });
 
   function save(time) {
-    if (Wake.logToday(time)) { UI.toast('Logged ' + time + ' ☀️', { tone: 'success' }); refresh(); }
+    const first = !Wake.forDate(Wake.today());
+    if (Wake.logToday(time)) {
+      if (first) setTimeout(() => DayBrief.openToday(), 300); UI.toast('Logged ' + time + ' ☀️', { tone: 'success' }); refresh(); }
     else fail();
   }
 
