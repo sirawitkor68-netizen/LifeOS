@@ -28,7 +28,7 @@
           row('🐾', 'My buddy', '#/buddy', false),
           row('🎨', 'Look and feel', '#/look', false),
           row('⚙️', 'Settings and backup', '#/settings', false),
-          row('💪', 'Habits and health', '', true),
+          row('💪', 'Habits', '#/habits', false),
           row('🎓', 'University', '', true),
           row('📝', 'Reviews', '', true),
           row('🚀', 'Life and career', '', true))));
@@ -59,7 +59,8 @@
     settings: { tab: 'more',   sec: 'mind',   fab: false, render: renderSettings },
     look:     { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeOSLook.render(root) },
     stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) },
-    progress: { tab: 'more',   sec: 'health', fab: false, render: (root) => window.ProgressUI.render(root) }
+    progress: { tab: 'more',   sec: 'health', fab: false, render: (root) => window.ProgressUI.render(root) },
+    habits:   { tab: 'more',   sec: 'health', fab: false, render: (root) => window.HabitsEditUI.render(root) }
   };
 
   function parseHash() {

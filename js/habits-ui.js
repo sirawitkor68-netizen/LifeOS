@@ -12,7 +12,7 @@ window.HabitsUI = (() => {
       return;
     }
     if (!wasDone && date === Habits.today() && Habits.allDoneToday()) {
-      UI.toast('All four done today 🌟', { tone: 'success' });
+      UI.toast('All habits done today 🌟', { tone: 'success' });
     }
     refresh();
   }
@@ -44,7 +44,8 @@ window.HabitsUI = (() => {
     return UI.card({ title: 'Habits', icon: '✅', class: 'habit-card' },
       h('p', { class: 'muted habit-note', text: 'Last 7 days, today on the right. Tap a square to fix a day.' }),
       letters,
-      g.rows.map(row));
+      g.rows.length ? g.rows.map(row) : h('p', { class: 'muted', text: 'No habits on the list. Add some with Edit habits.' }),
+      UI.button('✏️ Edit habits', { variant: 'ghost', onClick: () => { location.hash = '#/habits'; } }));
   }
 
   return { card };
