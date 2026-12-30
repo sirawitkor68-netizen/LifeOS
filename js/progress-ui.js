@@ -178,6 +178,33 @@ window.ProgressUI = (() => {
         + (f.goal > 0 ? ' The dashed line is your plan goal (' + kg(f.goal) + '%).' : '')));
   }
 
+  /* ---------- meds and vitamins ---------- */
+  function medsCard() {
+    const p = P.meds(range);
+    if (!p.items) {
+      return UI.card({ title: 'Meds and vitamins', icon: '💊' },
+        h('p', { class: 'muted', text: 'No medicines or vitamins on your list yet. Add them in More and the days you took them show here.' }),
+        h('div', { class: 'eat-quick' }, UI.button('➕ Set up my list', { onClick: () => { location.hash = '#/meds'; } })));
+    }
+    if (!p.scheduledDays) {
+      return UI.card({ title: 'Meds and vitamins', icon: '💊' },
+        h('p', { class: 'muted', text: 'Nothing was scheduled in this time yet. Items count from the day you add them.' }));
+    }
+    const tipFn = (i) => dayText(p.dates[i]) + ': ' + (p.values[i] === null ? 'nothing scheduled' : p.done[i] + ' of ' + p.total[i] + ' taken');
+    const summary = p.counted
+      ? 'Everything taken on ' + p.allDays + ' of ' + p.counted + (p.counted === 1 ? ' finished day.' : ' finished days.')
+        + ' At least one not ticked on ' + p.missDays + (p.missDays === 1 ? ' day.' : ' days.')
+      : 'Today is still going. The counts start once a day is finished.';
+    return UI.card({ title: 'Meds and vitamins', icon: '💊' },
+      h('p', { class: 'eat-line', text: summary }),
+      barChart(p.values, 0, tipFn, 'Meds and vitamins taken per day', 100),
+      axis(p.dates),
+      p.rows.length ? h('div', { style: 'margin-top:12px' }, p.rows.map((r) => h('div', { class: 'cat-row' },
+        h('div', { class: 'cat-head' }, h('span', { text: Meds.slotOf(r.item.slot).icon + ' ' + r.item.name }), h('span', { text: 'taken ' + r.taken + ' of ' + r.sched + ' days' })),
+        UI.progressBar(r.sched ? r.taken / r.sched : 0)))) : null,
+      note('Tap a day to see it. A day you did not tick counts as not taken, even if you did not open the app. Days with nothing scheduled are left blank. Today is not counted until it is over. Each item counts from the day you added it, using its current days.'));
+  }
+
   /* ---------- habits, wake-up, money ---------- */
   function habitsCard() {
     const p = P.habits(range);
@@ -260,7 +287,7 @@ window.ProgressUI = (() => {
       }))),
       gap(),
       caloriesCard(), gap(), weightCard(), gap(), fatCard(), gap(),
-      habitsCard(), gap(), wakeCard(), gap(), moneyCard());
+      habitsCard(), gap(), medsCard(), gap(), wakeCard(), gap(), moneyCard());
   }
 
   return { render };

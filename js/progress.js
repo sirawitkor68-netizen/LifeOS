@@ -171,5 +171,32 @@ window.Progress = (() => {
     };
   }
 
-  return { RANGES, calories, weight, bodyFat, habits, wake, money };
+  /* ---------- meds and vitamins ---------- */
+  function meds(n) {
+    const ds = days(n);
+    const today = Store.todayKey();
+    const items = Meds.all();
+    const per = ds.map((d) => {
+      const sched = Meds.scheduledOn(d);
+      const got = Meds.takenIds(d);
+      return { date: d, sched, done: sched.filter((x) => got.includes(x.id)).length };
+    });
+    const finished = per.filter((p) => p.sched.length && p.date !== today);
+    return {
+      items: items.length, dates: ds,
+      values: per.map((p) => (p.sched.length ? Math.round((p.done / p.sched.length) * 100) : null)),
+      done: per.map((p) => p.done), total: per.map((p) => p.sched.length),
+      scheduledDays: per.filter((p) => p.sched.length).length,
+      counted: finished.length,
+      allDays: finished.filter((p) => p.done === p.sched.length).length,
+      missDays: finished.filter((p) => p.done < p.sched.length).length,
+      rows: items.map((x) => {
+        const mine = finished.filter((p) => p.sched.some((s) => s.id === x.id));
+        const taken = mine.filter((p) => Meds.takenIds(p.date).includes(x.id)).length;
+        return { item: x, sched: mine.length, taken };
+      }).filter((r) => r.sched > 0)
+    };
+  }
+
+  return { RANGES, calories, weight, bodyFat, habits, wake, money, meds };
 })();

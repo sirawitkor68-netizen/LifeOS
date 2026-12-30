@@ -1,6 +1,6 @@
 /* LifeOS sw.js: makes the app work offline.
    RULE: after you change ANY app file, bump CACHE_VERSION (v10 -> v11 -> v12), then deploy. */
-const CACHE_VERSION = 'v39';
+const CACHE_VERSION = 'v40';
 const CACHE_NAME = 'lifeos-' + CACHE_VERSION;
 
 const CORE = [
@@ -86,6 +86,8 @@ const CORE = [
   'js/habits.js',
   'js/habits-ui.js',
   'js/habits-edit-ui.js',
+  'js/meds.js',
+  'js/meds-ui.js',
   'js/eat.js',
   'js/eat-setup.js',
   'js/eat-ui.js',

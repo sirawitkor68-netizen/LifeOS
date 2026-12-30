@@ -14,3 +14,13 @@
 .main-done .main-title { text-decoration: line-through; color: var(--muted); }
 .btn-sm { padding: 6px 12px; font-size: 16px; min-height: 44px; flex: none; }
 .now-btn { font-size: 22px; min-height: 64px; }
+/* Meds and vitamins */
+.med-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 2px dashed var(--line); }
+.med-row:last-child { border-bottom: 0; }
+.med-icon { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--surface-2); border: var(--bw) solid var(--shadow); border-radius: 50%; }
+.med-main { flex: 1; min-width: 0; }
+.med-when, .med-dose { font-size: 16px; }
+.med-name { font-family: var(--font-ui); font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.med-name.done { color: var(--muted); text-decoration: line-through; }
+.med-btn { flex: none; min-width: 96px; min-height: 48px; }
+.med-btn.on { background: var(--ok); color: var(--on-ok); }

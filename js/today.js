@@ -172,6 +172,7 @@ window.TodayUI = (() => {
     add(run ? focusCard(run) : null);
     add(eveningFirst ? CheckinUI.card() : null);
     add(WakeUI.card());
+    add(MedsUI.todayCard());
     add(HabitsUI.card());
     add(EatUI.todayCard());
     add(BuddyAsk.card());
