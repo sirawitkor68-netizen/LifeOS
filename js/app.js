@@ -30,6 +30,7 @@
           row('⚙️', 'Settings and backup', '#/settings', false),
           row('💪', 'Habits', '#/habits', false),
           row('💊', 'Meds and vitamins', '#/meds', false),
+          row('🙂', 'Moods and diary', '#/moods', false),
           row('🎓', 'University', '', true),
           row('📝', 'Reviews', '', true),
           row('🚀', 'Life and career', '', true))));
@@ -62,7 +63,8 @@
     stats:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.LifeStatsUI.render(root) },
     progress: { tab: 'more',   sec: 'health', fab: false, render: (root) => window.ProgressUI.render(root) },
     habits:   { tab: 'more',   sec: 'health', fab: false, render: (root) => window.HabitsEditUI.render(root) },
-    meds:     { tab: 'more',   sec: 'health', fab: false, render: (root) => window.MedsUI.render(root) }
+    meds:     { tab: 'more',   sec: 'health', fab: false, render: (root) => window.MedsUI.render(root) },
+    moods:    { tab: 'more',   sec: 'mind',   fab: false, render: (root) => window.MoodsUI.render(root) }
   };
 
   function parseHash() {

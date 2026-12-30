@@ -21,3 +21,86 @@
 .face.on { background: var(--accent); color: var(--on-accent); }
 .face-e { font-size: 34px; line-height: 1; }
 .face-t { margin-top: 6px; font-size: 16.5px; font-weight: 700; }
+/* Moods and diary */
+.mood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.mood-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 8px 4px;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--shadow);
+  cursor: pointer;
+}
+.mood-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.mood-btn.on { background: var(--surface); outline: 3px solid var(--accent); outline-offset: 1px; }
+.mood-face { display: block; flex: none; }
+.mood-sum { display: flex; align-items: center; gap: 12px; }
+.mood-sum p { margin: 0; }
+.mood-preview { display: flex; justify-content: center; }
+.mood-row-main { display: flex; align-items: center; gap: 12px; text-align: left; }
+.mood-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.mood-swatch { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 3px solid var(--shadow); cursor: pointer; }
+.mood-swatch.on { outline: 3px solid var(--text); outline-offset: 2px; }
+.mood-pickrow { display: flex; align-items: center; gap: 12px; }
+.mood-colorinput { width: 56px; height: 40px; padding: 0; border: var(--bw) solid var(--shadow); border-radius: 8px; background: transparent; }
+
+.mood-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.mood-cal-head span { text-align: center; font-family: var(--font-ui); font-size: 15px; font-weight: 700; color: var(--muted); }
+.mood-cell {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 56px;
+  padding: 2px 0;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.mood-cell.empty { pointer-events: none; }
+.mood-cell.today { border-color: var(--accent); }
+.mood-cell.future { opacity: 0.35; cursor: default; }
+.mood-num { font-size: 15px; line-height: 1; color: var(--muted); }
+.mood-dot { display: block; width: 26px; height: 26px; margin: 4px 0; border-radius: 50%; border: 2px dashed var(--line); }
+.mood-diary { position: absolute; top: 0; right: 2px; font-size: 13px; }
+
+.mood-bar-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.mood-bar-name { width: 84px; flex: none; font-family: var(--font-ui); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.mood-bar { flex: 1; height: 16px; background: var(--surface-2); border: 2px solid var(--shadow); border-radius: 8px; overflow: hidden; }
+.mood-bar > span { display: block; height: 100%; }
+.mood-bar-n { flex: none; min-width: 24px; text-align: right; font-family: var(--font-ui); font-size: 17px; font-weight: 700; }
+
+.diary-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 140px;
+  padding: 10px;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-2);
+  border: var(--bw) solid var(--shadow);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+.diary-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 19px; line-height: 1.5; }

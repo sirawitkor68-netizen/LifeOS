@@ -84,7 +84,7 @@ window.LifeStatsUI = (() => {
       tile('🏆', num(s.finished), s.finished === 1 ? 'quest finished' : 'quests finished'),
       tile('📆', act.count + ' / ' + act.days, 'active days'),
       tile('🔥', st.current + (st.current === 1 ? ' day' : ' days'), 'streak, best ' + st.best),
-      tile('😊', s.mood ? s.mood + ' / 5' : '–', 'average mood')));
+      tile('📝', num(s.checkins), s.checkins === 1 ? 'check-in' : 'check-ins')));
   }
 
   function focusCard(bs, s, prev) {
@@ -169,6 +169,7 @@ window.LifeStatsUI = (() => {
       }))),
       gap(),
       summaryCard(s, S.activeIn(r), S.streaks()), gap(),
+      MoodsUI.calendarCard(), gap(),
       focusCard(bs, s, prev), gap());
 
     if (s.minutes) {
@@ -177,7 +178,7 @@ window.LifeStatsUI = (() => {
         pieCard('When I focus', '🕐', S.focusByTime(r), fmtMin(s.minutes), 'focused', fmtMin, 'Morning 5 to 12, afternoon 12 to 17, evening 17 to 22.'), gap());
     }
 
-    root.append(tasksCard(bs, s, r), gap(), moodCard(bs, s), gap(), questsCard(), gap(), moneyCard());
+    root.append(tasksCard(bs, s, r), gap(), questsCard(), gap(), moneyCard());
   }
 
   return { render };

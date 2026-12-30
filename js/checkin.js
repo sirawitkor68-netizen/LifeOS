@@ -1,4 +1,5 @@
-/* LifeOS checkin.js: Evening check-in, one question per screen. Mostly taps. */
+/* LifeOS checkin.js: Evening check-in, one question per screen. Mostly taps.
+   Steps: mood (tap a face), best thing, Main Quest, tomorrow, diary. The mood and diary are saved in Moods. */
 window.CheckinUI = (() => {
   'use strict';
   const { h } = UI;
@@ -8,31 +9,28 @@ window.CheckinUI = (() => {
   const short = (s, n) => (s.length > (n || 34) ? s.slice(0, (n || 34) - 1) + '…' : s);
   const label = (text) => h('div', { class: 'form-label', text });
   const hourText = (n) => String(n).padStart(2, '0') + ':00';
+  const todayKey = () => Store.todayKey();
 
-  const MOODS = [[1, '😞', 'Rough'], [2, '😕', 'Meh'], [3, '😐', 'Okay'], [4, '🙂', 'Good'], [5, '😄', 'Great']];
-  const ENERGY = [[1, '😴', 'Drained'], [2, '🥱', 'Low'], [3, '😌', 'Okay'], [4, '⚡', 'Good'], [5, '🔥', 'Full']];
   const BEST = ['🎓 Learned something', '✅ Finished a task', '👪 Time with family', '😊 Time with friends',
     '💪 Moved my body', '😴 Rested', '🍜 Good food', '🌤️ A calm moment'];
   const REASONS = ['😴 Too tired', '📚 Too much else', '🧱 Too big', '🤔 Did not know how to start', '🙈 Forgot', '🎈 Something came up'];
-  const BEDTIMES = ['21:30', '22:00', '22:30', '23:00', '23:30', '00:00'];
 
   let st = null;
 
   function fresh(prev) {
     const m = Days.mainItem();
     const p = prev || {};
-    const bed = p.bedtime || Store.settings().lastBedtime || '';
+    const info = Moods.info(todayKey());
     return {
       i: 0,
-      mood: p.mood || 0, energy: p.energy || 0,
+      moodId: info.moodId, diary: info.diary,
       best: p.best || '', bestOwn: !!p.bestText, bestText: p.bestText || '',
       main: p.mainDone || (m && m.done ? 'yes' : ''), reason: p.reason || '',
-      tom: null, tomOwn: false, tomText: '',
-      bedtime: bed, bedPick: !!bed && !BEDTIMES.includes(bed)
+      tom: null, tomOwn: false, tomText: ''
     };
   }
 
-  const stepList = () => ['mood', 'energy', 'best', Days.mainItem() ? 'main' : null, 'tomorrow', 'bed'].filter(Boolean);
+  const stepList = () => ['mood', 'best', Days.mainItem() ? 'main' : null, 'tomorrow', 'diary'].filter(Boolean);
   const advance = () => { st.i = Math.min(st.i + 1, stepList().length - 1); refresh(); };
   const leave = () => { st = null; location.hash = '#/today'; };
 
@@ -44,16 +42,6 @@ window.CheckinUI = (() => {
   }
 
   /* ---------- screens ---------- */
-  function scale(items, value, onPick) {
-    return h('div', { class: 'faces', role: 'group' }, items.map(([n, emoji, text]) => h('button', {
-      type: 'button', class: 'face' + (value === n ? ' on' : ''),
-      'aria-pressed': value === n ? 'true' : 'false', 'aria-label': text,
-      onClick: () => onPick(n)
-    },
-      h('span', { class: 'face-e', 'aria-hidden': 'true', text: emoji }),
-      h('span', { class: 'face-t', text }))));
-  }
-
   const textInput = (value, aria, placeholder, onInput) => h('input', {
     type: 'text', maxlength: 140, value, 'aria-label': aria, placeholder, onInput: (e) => onInput(e.target.value)
   });
@@ -61,13 +49,8 @@ window.CheckinUI = (() => {
   function stepMood(root) {
     root.append(h('div', { class: 'stack' },
       label('How was your day, overall?'),
-      scale(MOODS, st.mood, (n) => { st.mood = n; advance(); })));
-  }
-
-  function stepEnergy(root) {
-    root.append(h('div', { class: 'stack' },
-      label('How is your energy right now?'),
-      scale(ENERGY, st.energy, (n) => { st.energy = n; advance(); })));
+      MoodsUI.picker(st.moodId, (id) => { st.moodId = id; advance(); }),
+      UI.button('🎨 Edit my moods', { variant: 'ghost', onClick: () => { location.hash = '#/moods'; } })));
   }
 
   function stepBest(root) {
@@ -114,26 +97,19 @@ window.CheckinUI = (() => {
       h('p', { class: 'muted', text: 'You can change it in the morning.' })));
   }
 
-  function stepBed(root) {
+  function stepDiary(root) {
     root.append(h('div', { class: 'stack' },
-      label('What time do you plan to go to bed?'),
-      h('div', { class: 'btn-group' },
-        BEDTIMES.map((t) => UI.chip('🛏️ ' + t, {
-          active: !st.bedPick && st.bedtime === t, onClick: () => { st.bedtime = t; st.bedPick = false; refresh(); }
-        })),
-        UI.chip('🕐 Pick time', { active: st.bedPick, onClick: () => { st.bedPick = true; refresh(); } })),
-      st.bedPick
-        ? h('input', { type: 'time', value: st.bedtime, 'aria-label': 'Bedtime', onChange: (e) => { st.bedtime = e.target.value; } })
-        : null));
+      label('Anything you want to remember about today? (optional)'),
+      MoodsUI.diaryInput(st.diary, (v) => { st.diary = v; }),
+      h('p', { class: 'muted', text: 'It stays on this device. Read it again any time from the Mood calendar in My stats.' })));
   }
 
   const STEPS = {
-    mood:     [stepMood,     () => { st.mood = 0; }],
-    energy:   [stepEnergy,   () => { st.energy = 0; }],
+    mood:     [stepMood,     () => { st.moodId = ''; }],
     best:     [stepBest,     () => { st.best = ''; st.bestText = ''; st.bestOwn = false; }],
     main:     [stepMain,     () => { st.main = ''; st.reason = ''; }],
     tomorrow: [stepTomorrow, () => { st.tom = null; st.tomOwn = false; st.tomText = ''; }],
-    bed:      [stepBed,      () => { st.bedtime = ''; st.bedPick = false; }]
+    diary:    [stepDiary,    () => { st.diary = ''; }]
   };
 
   /* ---------- finishing ---------- */
@@ -141,14 +117,13 @@ window.CheckinUI = (() => {
     const wasDone = !!Days.checkin();
     const tom = tomPick();
     const res = Days.saveCheckin({
-      mood: st.mood || null, energy: st.energy || null,
       best: st.best, bestText: st.bestText.trim(),
-      mainDone: st.main, reason: st.main === 'no' ? st.reason : '',
-      bedtime: st.bedtime
+      mainDone: st.main, reason: st.main === 'no' ? st.reason : ''
     }, tom);
     if (!res.saved) { UI.toast('Could not save. Check Settings for storage problems.', { tone: 'danger', ms: 5000 }); return; }
+    const mres = Moods.setEntry(todayKey(), { moodId: st.moodId, diary: st.diary });
+    if (!mres.ok) UI.toast('Check-in saved, but the mood and diary were not: ' + mres.error, { tone: 'danger', ms: 6000 });
     if (st.main === 'yes') Days.completeMain();   // marks "my own" Main Quests done; tasks and quests stay as they are
-    if (st.bedtime) Store.saveSettings({ lastBedtime: st.bedtime });
     if (tom && !res.tomorrowOk) UI.toast('Check-in saved, but tomorrow\'s Main Quest was not.', { tone: 'danger', ms: 5000 });
     UI.celebrate('Day wrapped up');
     if (!wasDone) setTimeout(() => DayBrief.openTomorrow(), 700);
@@ -179,15 +154,13 @@ window.CheckinUI = (() => {
   }
 
   /* ---------- card on Today ---------- */
-  function summaryText(c) {
-    const mood = MOODS.find((x) => x[0] === c.mood);
-    const en = ENERGY.find((x) => x[0] === c.energy);
+  function summaryText(c, info) {
+    const mood = info.moodId ? Moods.byId(info.moodId) : null;
     return [
-      mood ? mood[1] + ' ' + mood[2] : '',
-      en ? en[1] + ' energy: ' + en[2] : '',
+      mood ? mood.name : '',
       c.best ? c.best : '',
       c.bestText ? '"' + c.bestText + '"' : '',
-      c.bedtime ? '🛏️ ' + c.bedtime : ''
+      info.diary ? '📖 Diary saved' : ''
     ].filter(Boolean).join('  |  ') || 'Nothing recorded, and that is fine.';
   }
 
@@ -205,9 +178,12 @@ window.CheckinUI = (() => {
   function card() {
     const c = Days.checkin();
     if (c) {
+      const info = Moods.info(todayKey());
       return UI.card({ title: 'Evening check-in', icon: '🌙' },
         h('p', { text: '✅ Done for today.' }),
-        h('p', { class: 'muted', text: summaryText(c) }),
+        h('div', { class: 'mood-sum' },
+          info.moodId ? MoodsUI.face(Moods.byId(info.moodId), 56) : null,
+          h('p', { class: 'muted', text: summaryText(c, info) })),
         gap(10),
         UI.button('✏️ Update', { onClick: () => start(c) }));
     }
